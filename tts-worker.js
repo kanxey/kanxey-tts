@@ -1,4 +1,6 @@
 const ORT_BASE = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
+const ESPEAK_ESM = "https://cdn.jsdelivr.net/npm/espeak-phonemizer@0.2.0/+esm";
+const ESPEAK_DIST = "https://cdn.jsdelivr.net/npm/espeak-phonemizer@0.2.0/dist/";
 const CACHE_NAME = "kanxey-tts-q8-v1";
 
 importScripts(ORT_BASE + "ort.wasm.min.js");
@@ -6,10 +8,82 @@ ort.env.wasm.wasmPaths = ORT_BASE;
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.proxy = false;
 
+// विशेष वा अङ्ग्रेजी शब्दको उच्चारण आफूअनुकूल मिलाउन यहाँ थप्न सक्नुहुन्छ
+const CUSTOM_WORDS = {
+  "KanxeY": "कान्छे",
+  "Kanxey": "कान्छे",
+  "TTS": "टि टि एस"
+};
+
 let currentModelUrl = null;
 let session = null;
 let config = null;
+let espeakApi = null;
+let espeakReady = false;
+let espeakVoiceLoaded = null;
 
+function applyCustomWords(text) {
+  let out = text;
+  for (const [key, val] of Object.entries(CUSTOM_WORDS)) {
+    out = out.split(key).join(val);
+  }
+  return out;
+}
+
+async function initEspeak(voiceLang) {
+  if (espeakReady && espeakVoiceLoaded === voiceLang) return true;
+  try {
+    if (!espeakApi) {
+      self.postMessage({ type: "status", text: "नेपाली उच्चारण इन्जिन (eSpeak-NG) लोड हुँदैछ..." });
+      const mod = await import(ESPEAK_ESM);
+      espeakApi = mod.initialize ? mod : mod.default;
+      await espeakApi.initialize(ESPEAK_DIST);
+    }
+    try {
+      await espeakApi.setVoice(voiceLang);
+    } catch {
+      await espeakApi.setVoice("inc/ne");
+    }
+    espeakReady = true;
+    espeakVoiceLoaded = voiceLang;
+    return true;
+  } catch (err) {
+    console.warn("eSpeak-NG लोड हुन सकेन, fallback प्रयोग हुँदैछ:", err);
+    espeakReady = false;
+    return false;
+  }
+}
+
+function clausesToIds(clauses, idMap) {
+  const bos = idMap["^"]?.[0] ?? 1;
+  const eos = idMap["$"]?.[0] ?? 2;
+  const pad = idMap["_"]?.[0] ?? 0;
+  const ids = [bos, pad];
+
+  const list = Array.isArray(clauses) ? clauses : [{ phonemes: String(clauses || "") }];
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i] || {};
+    const ph = String(item.phonemes || "").normalize("NFD");
+    for (const ch of ph) {
+      const mapped = idMap[ch];
+      if (mapped) {
+        for (const id of mapped) ids.push(id);
+        ids.push(pad);
+      }
+    }
+    const term = item.terminator;
+    if (term && term !== "." && idMap[term]) {
+      for (const id of idMap[term]) ids.push(id);
+      ids.push(pad);
+    } else if (i < list.length - 1 && idMap[" "]) {
+      ids.push(idMap[" "][0], pad);
+    }
+  }
+  ids.push(eos);
+  return ids;
+}
+
+/* --- Fallback नेपाली G2P (यदि eSpeak-NG लोड हुन नसकेमा मात्र चल्छ) --- */
 const CONSONANTS = {
   "क": "k", "ख": "kʰ", "ग": "ɡ", "घ": "ɡʰ", "ङ": "ŋ",
   "च": "c", "छ": "cʰ", "ज": "ɟ", "झ": "ɟʰ", "ञ": "ɲ",
@@ -17,209 +91,50 @@ const CONSONANTS = {
   "त": "t", "थ": "tʰ", "द": "d", "ध": "dʰ", "न": "n",
   "प": "p", "फ": "pʰ", "ब": "b", "भ": "bʰ", "म": "m",
   "य": "j", "र": "ɾ", "ल": "l", "व": "w",
-  "श": "ʃ", "ष": "ʂ", "स": "s", "ह": "h",
-  "क़": "k", "ख़": "kʰ", "ग़": "ɡ", "ज़": "ɟ", "ड़": "ɖ", "ढ़": "ɖʰ", "फ़": "pʰ"
+  "श": "ʃ", "ष": "ʂ", "स": "s", "ह": "h"
 };
-
 const VOWELS = {
   "अ": "ʌ", "आ": "aː", "इ": "ɪ", "ई": "iː", "उ": "u", "ऊ": "uː",
-  "ऋ": "ɾɪ", "ए": "eː", "ऐ": "əɪ", "ओ": "oː", "औ": "əʊ"
+  "ऋ": "ɾɪ", "ए": "eː", "ऐ": "ɛː", "ओ": "oː", "औ": "ɔː"
 };
-
 const MATRAS = {
   "ा": "aː", "ि": "ɪ", "ी": "iː", "ु": "u", "ू": "uː",
-  "ृ": "ɾɪ", "े": "eː", "ै": "əɪ", "ो": "oː", "ौ": "əʊ"
+  "ृ": "ɾɪ", "े": "eː", "ै": "ɛː", "ो": "oː", "ौ": "ɔː"
 };
 
-const KEEP_FINAL_SCHWA = new Set([
-  "अब", "तब", "जब", "सब", "आज", "तर", "पर", "पनि", "अनि", "भने", "छैन",
-  "होइन", "थिएन", "गर्न", "भन्न", "सुन्न", "बन्न", "खान", "जान", "आउन",
-  "पर्छ", "गर्छ", "हुन्छ", "सक्छ", "लाग्छ", "भन्छ", "राख्छ", "बस्छ",
-  "पर्दछ", "गर्दछ", "हुँदछ", "सक्दछ", "नभए", "तथा", "अथवा"
-]);
-
-const SUFFIXES = [
-  "द्वारा", "बाहिर", "भित्र", "माथि", "लाई", "बाट", "हरू", "हरु",
-  "सँग", "संग", "तिर", "तल", "को", "का", "की", "मा", "ले"
-];
-
-const NEP_DIGITS = {
-  "०": "0", "१": "1", "२": "2", "३": "3", "४": "4",
-  "५": "5", "६": "6", "७": "7", "८": "8", "९": "9"
-};
-
-const NUM_WORDS = [
-  "शून्य", "एक", "दुई", "तीन", "चार", "पाँच", "छ", "सात", "आठ", "नौ",
-  "दस", "एघार", "बाह्र", "तेह्र", "चौध", "पन्ध्र", "सोह्र", "सत्र", "अठार", "उन्नाइस",
-  "बीस", "एक्काइस", "बाइस", "तेइस", "चौबिस", "पच्चिस", "छब्बिस", "सत्ताइस", "अठ्ठाइस", "उनन्तिस",
-  "तीस", "एकतिस", "बत्तिस", "तेत्तिस", "चौँतिस", "पैँतिस", "छत्तिस", "सैँतिस", "अठतिस", "उनन्चालिस",
-  "चालिस", "एकचालिस", "बयालिस", "त्रिचालिस", "चवालिस", "पैँतालिस", "छयालिस", "सतचालिस", "अठचालिस", "उनन्चास",
-  "पचास", "एकाउन्न", "बाउन्न", "त्रिपन्न", "चवन्न", "पचपन्न", "छपन्न", "सन्ताउन्न", "अन्ठाउन्न", "उनन्साठी",
-  "साठी", "एकसट्ठी", "बयसट्ठी", "त्रिसट्ठी", "चौसट्ठी", "पैँसट्ठी", "छयसट्ठी", "सतसट्ठी", "अठसट्ठी", "उनन्सत्तरी",
-  "सत्तरी", "एकहत्तर", "बहत्तर", "त्रिहत्तर", "चौहत्तर", "पचहत्तर", "छयहत्तर", "सतहत्तर", "अठहत्तर", "उनासी",
-  "असी", "एकासी", "बयासी", "त्रियासी", "चौरासी", "पचासी", "छयासी", "सतासी", "अठासी", "उनान्नब्बे",
-  "नब्बे", "एकान्नब्बे", "बयान्नब्बे", "त्रियान्नब्बे", "चौरान्नब्बे", "पन्चान्नब्बे", "छयान्नब्बे", "सन्तान्नब्बे", "अन्ठान्नब्बे", "उनान्सय"
-];
-
-function numberToNepali(raw) {
-  const ascii = raw.replace(/[०-९]/g, (d) => NEP_DIGITS[d]);
-  const n = parseInt(ascii, 10);
-  if (Number.isNaN(n)) return raw;
-  if (n < 100) return NUM_WORDS[n];
-  if (n < 1000) {
-    const h = Math.floor(n / 100);
-    const rem = n % 100;
-    return rem ? `${NUM_WORDS[h]} सय ${NUM_WORDS[rem]}` : `${NUM_WORDS[h]} सय`;
-  }
-  if (n < 100000) {
-    const th = Math.floor(n / 1000);
-    const rem = n % 1000;
-    return rem ? `${numberToNepali(String(th))} हजार ${numberToNepali(String(rem))}` : `${numberToNepali(String(th))} हजार`;
-  }
-  return ascii.split("").map((d) => NUM_WORDS[Number(d)] || "").join(" ");
-}
-
-function anusvaraForNext(nextCh) {
-  if (!nextCh) return "̃";
-  if ("कखगघङ".includes(nextCh)) return "ŋ";
-  if ("चछजझञ".includes(nextCh)) return "ɲ";
-  if ("टठडढण".includes(nextCh)) return "ɳ";
-  if ("पफबभम".includes(nextCh)) return "m";
-  return "n";
-}
-
-function devanagariPartToIpa(word, isSuffix) {
-  const chars = Array.from(word.replace(/[\u200c\u200d़]/g, ""));
-  const consonantCount = chars.filter((c) => CONSONANTS[c]).length;
-  const keepFinal = KEEP_FINAL_SCHWA.has(word);
-  let out = "";
-  let syllableIdx = 0;
-  let afterHalanta = false;
-
-  for (let i = 0; i < chars.length; i++) {
-    const ch = chars[i];
-
-    if (VOWELS[ch]) {
-      out += VOWELS[ch];
-      syllableIdx++;
-      afterHalanta = false;
-      continue;
-    }
-
-    if (ch === "ँ") {
-      out += "̃";
-      continue;
-    }
-    if (ch === "ं") {
-      out += anusvaraForNext(chars[i + 1]);
-      continue;
-    }
-    if (ch === "ः") {
-      out += "h";
-      continue;
-    }
-    if (ch === "्" || MATRAS[ch]) continue;
-
-    let cons = CONSONANTS[ch];
-    let isSpecialConjunct = false;
-    if (ch === "क" && chars[i + 1] === "्" && chars[i + 2] === "ष") {
-      cons = "kʂ";
-      i += 2;
-      isSpecialConjunct = true;
-    } else if (ch === "ज" && chars[i + 1] === "्" && chars[i + 2] === "ञ") {
-      cons = "ɡj";
-      i += 2;
-      isSpecialConjunct = true;
-    }
-
-    if (!cons) continue;
-
-    if (cons === "ɾ" && (i === 0 || afterHalanta || chars[i + 1] === "्")) {
-      cons = "r";
-    }
-
-    out += cons;
-    const next = chars[i + 1];
-
-    if (next === "्") {
-      i++;
-      afterHalanta = true;
-      continue;
-    }
-
-    if (next && MATRAS[next]) {
-      out += MATRAS[next];
-      i++;
-      syllableIdx++;
-      afterHalanta = false;
-      continue;
-    }
-
-    const hasMoreLetters = chars.slice(i + 1).some((c) => CONSONANTS[c] || VOWELS[c]);
-    const followedByModifier = next === "ँ" || next === "ं" || next === "ः";
-
-    if (!hasMoreLetters) {
-      if (followedByModifier || consonantCount === 1 || afterHalanta || isSpecialConjunct || keepFinal || isSuffix) {
-        out += syllableIdx === 0 ? "ʌ" : "ə";
-        syllableIdx++;
-      }
-    } else {
-      out += syllableIdx === 0 ? "ʌ" : "ə";
-      syllableIdx++;
-    }
-    afterHalanta = false;
-  }
-
-  return out;
-}
-
-function devanagariWordToIpa(word) {
-  const clean = word.normalize("NFC").replace(/[\u200c\u200d]/g, "");
-  if (!clean) return "";
-
-  if (!KEEP_FINAL_SCHWA.has(clean)) {
-    for (const suf of SUFFIXES) {
-      if (clean.endsWith(suf) && clean.length > suf.length + 1) {
-        const stem = clean.slice(0, -suf.length);
-        const stemCons = Array.from(stem).filter((c) => CONSONANTS[c]).length;
-        if (stemCons >= 2) {
-          return "ˈ" + devanagariPartToIpa(stem, false) + devanagariPartToIpa(suf, true);
-        }
-      }
-    }
-  }
-  return "ˈ" + devanagariPartToIpa(clean, false);
-}
-
-function latinWordToIpa(word) {
-  const map = {
-    a: "ʌ", b: "b", c: "k", d: "d", e: "e", f: "pʰ", g: "ɡ", h: "h",
-    i: "ɪ", j: "ɟ", k: "k", l: "l", m: "m", n: "n", o: "o", p: "p",
-    q: "k", r: "ɾ", s: "s", t: "t", u: "u", v: "w", w: "w", x: "ks", y: "j", z: "ɟ"
-  };
-  return "ˈ" + Array.from(word.toLowerCase()).map((c) => map[c] || "").join("");
-}
-
-function nepaliToIpa(sentence) {
-  const expanded = sentence
-    .normalize("NFC")
-    .replace(/[०-९0-9]+/g, (m) => ` ${numberToNepali(m)} `)
-    .replace(/[।॥]/g, " ")
-    .replace(/[;:—–]/g, ", ");
-
-  const tokens = expanded.match(/[\u0900-\u097F]+|[A-Za-z]+|[,?!]/g) || [];
+function fallbackNepaliToIpa(sentence) {
+  const tokens = sentence.normalize("NFC").replace(/[।॥]/g, " ").match(/[\u0900-\u097F]+|[,?!]/g) || [];
   const parts = [];
-
   for (const tok of tokens) {
     if (/^[,?!]$/.test(tok)) {
       if (parts.length) parts[parts.length - 1] += tok;
-    } else if (/^[\u0900-\u097F]+$/.test(tok)) {
-      const ipa = devanagariWordToIpa(tok);
-      if (ipa) parts.push(ipa);
-    } else {
-      const ipa = latinWordToIpa(tok);
-      if (ipa) parts.push(ipa);
+      continue;
     }
+    const chars = Array.from(tok.replace(/[\u200c\u200d़]/g, ""));
+    let out = "ˈ";
+    let syl = 0;
+    let afterHal = false;
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (VOWELS[ch]) { out += VOWELS[ch]; syl++; afterHal = false; continue; }
+      if (ch === "ँ") { out += "̃"; continue; }
+      if (ch === "ं") { out += "n"; continue; }
+      if (ch === "ः") { out += "h"; continue; }
+      if (ch === "्" || MATRAS[ch]) continue;
+      let cons = CONSONANTS[ch];
+      if (ch === "क" && chars[i + 1] === "्" && chars[i + 2] === "ष") { cons = "kʂ"; i += 2; }
+      else if (ch === "ज" && chars[i + 1] === "्" && chars[i + 2] === "ञ") { cons = "ɡʲ"; i += 2; }
+      if (!cons) continue;
+      if (cons === "ɾ" && (i === 0 || afterHal || chars[i + 1] === "्")) cons = "r";
+      out += cons;
+      const next = chars[i + 1];
+      if (next === "्") { i++; afterHal = true; continue; }
+      if (next && MATRAS[next]) { out += MATRAS[next]; i++; syl++; afterHal = false; continue; }
+      const more = chars.slice(i + 1).some((c) => CONSONANTS[c] || VOWELS[c]);
+      if (more || afterHal || syl === 0) { out += syl === 0 ? "ʌ" : "ə"; syl++; }
+      afterHal = false;
+    }
+    parts.push(out);
   }
   return parts.join(" ");
 }
@@ -297,7 +212,7 @@ async function loadModel(modelUrl, configUrl) {
 }
 
 function splitNepaliText(text) {
-  const cleaned = text.replace(/\r/g, "\n").trim();
+  const cleaned = applyCustomWords(text).replace(/\r/g, "\n").trim();
   if (!cleaned) return [];
   const raw = cleaned.match(/[^।?!\n]+[।?!\n]*/g) || [cleaned];
   return raw
@@ -307,23 +222,6 @@ function splitNepaliText(text) {
       if (s.length <= 220) return [s];
       return (s.match(/[^,;:]+[,;:]*/g) || [s]).map((p) => p.trim()).filter(Boolean);
     });
-}
-
-function phonemesToIds(ipaText, idMap) {
-  const bos = idMap["^"]?.[0] ?? 1;
-  const eos = idMap["$"]?.[0] ?? 2;
-  const pad = idMap["_"]?.[0] ?? 0;
-  const ids = [bos, pad];
-
-  for (const ch of ipaText) {
-    const mapped = idMap[ch];
-    if (mapped) {
-      for (const id of mapped) ids.push(id);
-      ids.push(pad);
-    }
-  }
-  ids.push(eos);
-  return ids;
 }
 
 function encodeWav(samples, sampleRate) {
@@ -380,6 +278,9 @@ self.onmessage = async (e) => {
       const t0 = performance.now();
       await loadModel(msg.modelUrl, msg.configUrl);
 
+      const voiceLang = config.espeak?.voice || "ne";
+      const usingEspeak = await initEspeak(voiceLang);
+
       const sentences = splitNepaliText(msg.text);
       if (!sentences.length) throw new Error("सुन्नको लागि नेपाली पाठ लेख्नुहोस्।");
 
@@ -393,11 +294,18 @@ self.onmessage = async (e) => {
       for (let i = 0; i < sentences.length; i++) {
         self.postMessage({
           type: "status",
-          text: `आवाज बन्दैछ (${i + 1}/${sentences.length})...`,
+          text: `${usingEspeak ? "eSpeak-NG" : "बेसिक"} इन्जिनबाट आवाज बन्दैछ (${i + 1}/${sentences.length})...`,
         });
 
-        const ipa = nepaliToIpa(sentences[i]);
-        const ids = phonemesToIds(ipa, config.phoneme_id_map);
+        let ids;
+        if (usingEspeak) {
+          const clauses = await Promise.resolve(espeakApi.getPhonemes(sentences[i]));
+          ids = clausesToIds(clauses, config.phoneme_id_map);
+        } else {
+          const ipa = fallbackNepaliToIpa(sentences[i]);
+          ids = clausesToIds([{ phonemes: ipa }], config.phoneme_id_map);
+        }
+
         if (ids.length <= 3) continue;
 
         const feeds = {
