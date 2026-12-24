@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KanxeY Voice · नेपाली TTS स्टुडियो</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --card: #ffffff;
+      --ink: #161616;
+      --muted: #555555;
+      --accent: #0f62fe;
+      --border: #181818;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Mukta", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding: 28px 16px 48px;
+    }
+    .wrap { max-width: 780px; margin: 0 auto; }
+    header { margin-bottom: 20px; }
+    h1 { margin: 0 0 4px; font-size: 2rem; line-height: 1.15; }
+    .sub { margin: 0; color: var(--muted); font-size: 1.05rem; }
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 4px 4px 0 var(--border);
+    }
+    .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      border: 1.5px solid var(--border);
+      background: #f1f0ec;
+      color: var(--ink);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .chip:hover { background: #e3e1da; }
+    textarea {
+      width: 100%;
+      min-height: 145px;
+      padding: 14px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 1.15rem;
+      resize: vertical;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 6px 0 16px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      border: 1.5px solid var(--border);
+      background: #eef4ff;
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    label.speed-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.96rem;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button.primary {
+      background: var(--ink);
+      color: #fff;
+      border: 2px solid var(--border);
+      padding: 10px 22px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.secondary {
+      background: #fff;
+      color: var(--ink);
+      border: 2px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .status-box { margin-top: 14px; font-size: 0.96rem; color: var(--muted); }
+    .bar-wrap {
+      height: 8px;
+      background: #e7e5df;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+      display: none;
+    }
+    .bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s; }
+    audio { width: 100%; margin-top: 16px; display: none; }
+    footer {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: #b42318;
+      text-decoration: underline;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>KanxeY Voice · नेपाली TTS स्टुडियो</h1>
+      <p class="sub">ब्राउजरभित्रै चल्ने निजी नेपाली आवाज — पहिलो पटक मात्र १६.१ MB डाउनलोड, त्यसपछि डिभाइस क्यासबाट तुरुन्त प्ले।</p>
+    </header>
+
+    <main class="card">
+      <div class="examples">
+        <button class="chip" data-text="नमस्ते, यो मेरो आफ्नै नेपाली आवाजको परीक्षण हो। आजको दिन निकै रमाइलो छ।">परिचय</button>
+        <button class="chip" data-text="नेपाल हिमाल, पहाड र तराईको सुन्दर सङ्गम हो। यहाँको संस्कृति र भाषा हाम्रो गौरव हो।">नेपाल वर्णन</button>
+        <button class="chip" data-text="ताजा समाचार, साहित्य र सिर्जनात्मक कथाहरू अब आफ्नै नेपाली आवाजमा सुन्नुहोस्।">समाचार शैली</button>
+      </div>
+
+      <textarea id="textInput" placeholder="यहाँ नेपाली पाठ लेख्नुहोस् वा पेस्ट गर्नुहोस्...">नमस्ते, यो मेरो आफ्नै नेपाली आवाजको परीक्षण हो। आजको दिन निकै रमाइलो छ।</textarea>
+      <div class="meta-row">
+        <span id="charCount">० अक्षर</span>
+        <span>छिटो सुन्न: Ctrl + Enter</span>
+      </div>
+
+      <div class="controls">
+        <span class="badge">मोडेल: KanxeY Medium Q8 (16.1 MB)</span>
+        <label class="speed-box">
+          बोल्ने गति: <span id="speedVal">1.0x</span>
+          <input id="speedRange" type="range" min="0.75" max="1.4" step="0.05" value="1.0" />
+        </label>
+      </div>
+
+      <div class="actions">
+        <button id="speakBtn" class="primary">सुन्नुहोस् (Speak)</button>
+        <button id="downloadBtn" class="secondary" disabled>WAV सेभ गर्नुहोस्</button>
+      </div>
+
+      <div class="status-box">
+        <div id="statusText">तयार छ।</div>
+        <div id="barWrap" class="bar-wrap"><div id="bar" class="bar"></div></div>
+      </div>
+
+      <audio id="player" controls></audio>
+    </main>
+
+    <footer>
+      <span>WebAssembly इन्जिन · टेक्स्ट कुनै सर्भरमा जाँदैन</span>
+      <span>
+        <span id="cacheInfo">क्यास जाँच हुँदैछ...</span> ·
+        <button id="clearCacheBtn" class="link-btn">क्यास हटाउनुहोस्</button>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    const HF_BASE = "https://huggingface.co/Kanxey/kanxey-nepali-tts/resolve/main";
+    const MODEL_ONNX = `${HF_BASE}/ne_NP-kanxey-medium-q8.onnx`;
+    const MODEL_JSON = `${HF_BASE}/ne_NP-kanxey-medium-q8.onnx.json`;
+
+    const worker = new Worker("./tts-worker.js");
+    const textInput = document.getElementById("textInput");
+    const charCount = document.getElementById("charCount");
+    const speedRange = document.getElementById("speedRange");
+    const speedVal = document.getElementById("speedVal");
+    const speakBtn = document.getElementById("speakBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const statusText = document.getElementById("statusText");
+    const barWrap = document.getElementById("barWrap");
+    const bar = document.getElementById("bar");
+    const player = document.getElementById("player");
+    const cacheInfo = document.getElementById("cacheInfo");
+    const clearCacheBtn = document.getElementById("clearCacheBtn");
+
+    let lastAudioUrl = null;
+
+    function updateCharCount() {
+      charCount.textContent = `${textInput.value.length} अक्षर`;
+    }
+    updateCharCount();
+    textInput.addEventListener("input", updateCharCount);
+
+    speedRange.addEventListener("input", () => {
+      speedVal.textContent = `${Number(speedRange.value).toFixed(2).replace(/\.00$/, ".0")}x`;
+    });
+
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        textInput.value = btn.dataset.text;
+        updateCharCount();
+      });
+    });
+
+    function triggerSpeak() {
+      const text = textInput.value.trim();
+      if (!text) return;
+      speakBtn.disabled = true;
+      downloadBtn.disabled = true;
+      barWrap.style.display = "none";
+      statusText.textContent = "प्रक्रिया सुरु हुँदैछ...";
+      worker.postMessage({
+        type: "speak",
+        text,
+        speed: Number(speedRange.value),
+        modelUrl: MODEL_ONNX,
+        configUrl: MODEL_JSON,
+      });
+    }
+
+    speakBtn.addEventListener("click", triggerSpeak);
+    textInput.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !speakBtn.disabled) {
+        triggerSpeak();
+      }
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      if (!lastAudioUrl) return;
+      const a = document.createElement("a");
+      a.href = lastAudioUrl;
+      a.download = "kanxey-nepali-voice.wav";
+      a.click();
+    });
+
+    clearCacheBtn.addEventListener("click", () => {
+      worker.postMessage({ type: "clear-cache" });
+    });
+
+    worker.onmessage = (e) => {
+      const msg = e.data;
+      if (msg.type === "status") {
+        statusText.textContent = msg.text;
+      } else if (msg.type === "progress") {
+        barWrap.style.display = "block";
+        bar.style.width = `${msg.pct}%`;
+        statusText.textContent = msg.fromCache
+          ? "डिभाइस क्यासबाट तुरुन्त लोड भयो।"
+          : `मोडेल डाउनलोड हुँदैछ: ${msg.pct}% (${msg.loadedMB || 0} / ${msg.totalMB || "16.1"} MB)`;
+      } else if (msg.type === "audio") {
+        if (lastAudioUrl) URL.revokeObjectURL(lastAudioUrl);
+        const blob = new Blob([msg.wavBuffer], { type: "audio/wav" });
+        lastAudioUrl = URL.createObjectURL(blob);
+        player.src = lastAudioUrl;
+        player.style.display = "block";
+        player.play().catch(() => {});
+        statusText.textContent = `तयार भयो (${msg.duration} सेकेन्ड अडियो, ${msg.elapsed} सेकेन्डमा बन्यो)।`;
+        barWrap.style.display = "none";
+        speakBtn.disabled = false;
+        downloadBtn.disabled = false;
+        worker.postMessage({ type: "cache-status" });
+      } else if (msg.type === "cache-status") {
+        cacheInfo.textContent = msg.count > 0 ? `क्यास सुरक्षित (${msg.count} फाइल)` : "क्यास खाली छ";
+      } else if (msg.type === "cache-cleared") {
+        cacheInfo.textContent = "क्यास हटाइयो";
+        statusText.textContent = "ब्राउजर क्यास सफा गरियो।";
+      } else if (msg.type === "error") {
+        statusText.textContent = `त्रुटि: ${msg.message}`;
+        barWrap.style.display = "none";
+        speakBtn.disabled = false;
+      }
+    };
+
+    worker.postMessage({ type: "cache-status" });
+  </script>
+</body>
+</html>
