@@ -288,7 +288,7 @@ self.onmessage = async (e) => {
       const noiseScale = config.inference?.noise_scale ?? 0.667;
       const noiseW = config.inference?.noise_w ?? 0.8;
    const lengthScale = (config.inference?.length_scale ?? 1.0) / (Number(msg.speed) || 1.0);
-      const pauseSamples = new Float32Array(Math.floor(sampleRate * 0.42));
+      const pauseSamples = new Float32Array(Math.floor(sampleRate * 0.46));
       const pcmParts = [];
 
       for (let i = 0; i < sentences.length; i++) {
