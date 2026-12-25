@@ -1,309 +1,1981 @@
 <!DOCTYPE html>
-<html lang="ne">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KanxeY Voice · नेपाली TTS स्टुडियो</title>
+  <title>KanxeY Voice · Nepali AI Text-to-Speech Studio & WordPress Plugin</title>
+  <meta name="description" content="100% browser-based Nepali AI Text-to-Speech Studio and WordPress plugin powered by Krishna Paksha Thapa's original voice (16.14 MB Q8 ONNX). Free for non-commercial, educational, research, and social organizations under CC BY-NC 4.0." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Khand:wght@600;700&family=Mukta:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f8f7f4;
-      --card: #ffffff;
-      --ink: #161616;
-      --muted: #555555;
-      --accent: #0f62fe;
-      --border: #181818;
+      --bg: #FAF6EE;
+      --bg-dot: #DCD3C3;
+      --surface: #FFFFFF;
+      --surface-soft: #F4EFE4;
+      --ink: #121212;
+      --muted: #4A4A4A;
+      --border: #121212;
+      --shadow-color: #121212;
+
+      --coral: #FF4D2E;
+      --coral-ink: #FFFFFF;
+      --yellow: #FFE14D;
+      --mint: #7CE8A8;
+      --sky: #7DD3FC;
+      --lavender: #DDD6FE;
+      --pink: #FBCFE8;
+
+      --code-bg: #18181B;
+      --code-ink: #F4F4F5;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --bw: 2.5px;
+      --shadow: 5px 5px 0 var(--shadow-color);
+      --shadow-sm: 3px 3px 0 var(--shadow-color);
     }
+
+    [data-theme="dark"] {
+      --bg: #121214;
+      --bg-dot: #26262B;
+      --surface: #1B1B1F;
+      --surface-soft: #25252B;
+      --ink: #F6F3EC;
+      --muted: #B8B4AA;
+      --border: #F6F3EC;
+      --shadow-color: #000000;
+
+      --coral: #FF5B3D;
+      --coral-ink: #FFFFFF;
+      --yellow: #FACC15;
+      --mint: #4ADE80;
+      --sky: #38BDF8;
+      --lavender: #C4B5FD;
+      --pink: #F472B6;
+
+      --code-bg: #0D0D10;
+      --code-ink: #F4F4F5;
+      --shadow: 5px 5px 0 #000000;
+      --shadow-sm: 3px 3px 0 #000000;
+    }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
-      font-family: "Mukta", system-ui, sans-serif;
-      background: var(--bg);
+      font-family: "Mukta", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-dot) 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
       color: var(--ink);
-      line-height: 1.5;
-      padding: 28px 16px 48px;
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
-    .wrap { max-width: 780px; margin: 0 auto; }
-    header { margin-bottom: 20px; }
-    h1 { margin: 0 0 4px; font-size: 2rem; line-height: 1.15; }
-    .sub { margin: 0; color: var(--muted); font-size: 1.05rem; }
-    .card {
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 4px 4px 0 var(--border);
+
+    h1, h2, h3, h4 {
+      font-family: "Space Grotesk", "Khand", "Mukta", sans-serif;
+      margin: 0;
+      line-height: 1.18;
+      letter-spacing: -0.015em;
     }
-    .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .chip {
-      border: 1.5px solid var(--border);
-      background: #f1f0ec;
-      color: var(--ink);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      cursor: pointer;
-    }
-    .chip:hover { background: #e3e1da; }
-    textarea {
+
+    a { color: inherit; }
+    code, pre { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+    .container {
       width: 100%;
-      min-height: 145px;
-      padding: 14px;
-      border: 2px solid var(--border);
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 1.15rem;
-      resize: vertical;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
     }
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin: 6px 0 16px;
+
+    /* ==================== TOP NAV BAR ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: var(--bw) solid var(--border);
     }
-    .controls {
+
+    .topbar-inner {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 14px;
-      margin-bottom: 16px;
+      min-height: 68px;
+      padding: 10px 0;
+      flex-wrap: wrap;
     }
-    .badge {
-      display: inline-block;
-      border: 1.5px solid var(--border);
-      background: #eef4ff;
-      padding: 4px 12px;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
-    label.speed-box {
-      display: flex;
+
+    .brand {
+      display: inline-flex;
       align-items: center;
       gap: 10px;
-      font-weight: 600;
-      font-size: 0.96rem;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1.22rem;
     }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    button.primary {
-      background: var(--ink);
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: var(--coral);
       color: #fff;
+      border: var(--bw) solid var(--border);
+      border-radius: 9px;
+      box-shadow: 2.5px 2.5px 0 var(--shadow-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "Space Grotesk", "Mukta", sans-serif;
+    }
+
+    .brand-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--yellow);
+      color: #121212;
       border: 2px solid var(--border);
-      padding: 10px 22px;
-      border-radius: 8px;
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: var(--ink);
+      border: 2px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 6px 14px;
+      font-family: "Space Grotesk", "Mukta", sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .nav-tab:hover {
+      background: var(--surface-soft);
+      border-color: var(--border);
+    }
+
+    .nav-tab.is-active {
+      background: var(--yellow);
+      color: #121212;
+      border: 2px solid var(--border);
+      box-shadow: 3px 3px 0 var(--shadow-color);
+      transform: translate(-1px, -1px);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn, .dev-pill {
+      height: 38px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.85rem;
+      box-shadow: 2.5px 2.5px 0 var(--shadow-color);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .icon-btn { width: 38px; padding: 0; }
+    .dev-pill {
+      padding: 0 12px;
+      background: var(--mint);
+      color: #121212;
+      font-family: "Space Grotesk", sans-serif;
+    }
+
+    .icon-btn:hover, .dev-pill:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--shadow-color);
+    }
+
+    .icon-btn:active, .dev-pill:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--shadow-color);
+    }
+
+    /* ==================== VIEWS & SHARED CARDS ==================== */
+    main {
+      flex: 1;
+      padding: 32px 0 56px;
+    }
+
+    .view { display: none; }
+    .view.is-active { display: block; animation: fadeIn 0.18s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-hero {
+      margin-bottom: 24px;
+    }
+
+    .page-hero h1 {
+      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .page-hero .lead {
+      margin: 0 0 14px;
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 780px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #121212;
+      background: var(--surface-soft);
+    }
+
+    [data-theme="dark"] .pill.pill-neutral { color: var(--ink); }
+    .pill-mint { background: var(--mint); }
+    .pill-yellow { background: var(--yellow); }
+    .pill-sky { background: var(--sky); }
+    .pill-lavender { background: var(--lavender); }
+    .pill-coral { background: var(--coral); color: #fff; }
+
+    .nb-card {
+      background: var(--surface);
+      border: var(--bw) solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .nb-card-yellow { background: var(--yellow); color: #121212; }
+    .nb-card-mint { background: var(--mint); color: #121212; }
+    .nb-card-sky { background: var(--sky); color: #121212; }
+    .nb-card-lavender { background: var(--lavender); color: #121212; }
+
+    .nb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border: var(--bw) solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: "Space Grotesk", "Mukta", sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .nb-btn:hover:not(:disabled) {
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 5px 5px 0 var(--shadow-color);
+    }
+
+    .nb-btn:active:not(:disabled) {
+      transform: translate(1.5px, 1.5px);
+      box-shadow: 1.5px 1.5px 0 var(--shadow-color);
+    }
+
+    .nb-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .nb-btn-primary {
+      background: var(--coral);
+      color: var(--coral-ink);
+    }
+
+    .nb-btn-dark {
+      background: #121212;
+      color: #ffffff;
+    }
+    [data-theme="dark"] .nb-btn-dark {
+      background: var(--yellow);
+      color: #121212;
+    }
+
+    .nb-btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .nb-btn-yellow {
+      background: var(--yellow);
+      color: #121212;
+    }
+
+    .nb-btn-mint {
+      background: var(--mint);
+      color: #121212;
+    }
+
+    /* ==================== STUDIO LAYOUT ==================== */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .card-head h2 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .input-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    select.nb-select {
+      padding: 6px 12px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      color: var(--ink);
       font-family: inherit;
-      font-size: 1.05rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
     }
-    button.primary:disabled { opacity: 0.55; cursor: not-allowed; }
-    button.secondary {
-      background: #fff;
-      color: var(--ink);
-      border: 2px solid var(--border);
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.secondary:disabled { opacity: 0.45; cursor: not-allowed; }
-    .status-box { margin-top: 14px; font-size: 0.96rem; color: var(--muted); }
-    .bar-wrap {
-      height: 8px;
-      background: #e7e5df;
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 6px;
-      display: none;
-    }
-    .bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s; }
-    audio { width: 100%; margin-top: 16px; display: none; }
-    footer {
-      margin-top: 18px;
+
+    .chip-row {
       display: flex;
       flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .example-chip {
+      border: 2px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s ease, transform 0.12s ease;
+    }
+
+    .example-chip:hover {
+      background: var(--yellow);
+      color: #121212;
+      transform: translateY(-1px);
+    }
+
+    textarea.studio-textarea {
+      width: 100%;
+      min-height: 210px;
+      padding: 16px;
+      border: var(--bw) solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Mukta", system-ui, sans-serif;
+      font-size: 1.24rem;
+      line-height: 1.65;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea.studio-textarea:focus {
+      box-shadow: 0 0 0 3px var(--yellow);
+    }
+
+    .input-meta {
+      display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 10px 0 16px;
+      flex-wrap: wrap;
+    }
+
+    .studio-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .kbd-hint {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-soft);
       color: var(--muted);
     }
-    .link-btn {
+
+    .status-panel {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+    }
+
+    .status-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .status-panel.is-error {
+      background: #FEE2E2;
+      color: #991B1B;
+    }
+
+    .progress-track {
+      height: 10px;
+      margin-top: 8px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--coral);
+      transition: width 0.16s ease;
+    }
+
+    .audio-output {
+      margin-top: 14px;
+      display: none;
+    }
+
+    .audio-output audio {
+      width: 100%;
+      border-radius: 8px;
+    }
+
+    /* Right Sidebar: Settings & History */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 5px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+    }
+
+    .seg-btn {
+      border: 2px solid transparent;
+      border-radius: 6px;
+      padding: 7px 10px;
+      background: transparent;
+      color: var(--ink);
+      font-family: "Space Grotesk", "Mukta", sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-btn.is-active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--border);
+    }
+
+    .side-panel { display: none; }
+    .side-panel.is-active { display: block; }
+
+    .setting-block {
+      margin-bottom: 18px;
+    }
+
+    .setting-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.93rem;
+      margin-bottom: 8px;
+    }
+
+    .model-option {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      background: var(--surface-soft);
+    }
+
+    .model-option.is-selected {
+      background: #FFF1EE;
+      color: #121212;
+      border-color: var(--coral);
+      box-shadow: 3px 3px 0 var(--coral);
+    }
+
+    .model-option.is-upcoming {
+      border-style: dashed;
+      opacity: 0.85;
+    }
+
+    .model-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .model-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--coral);
+      border: 2px solid #121212;
+      display: inline-block;
+    }
+
+    .model-meta {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .size-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .range-input {
+      width: 100%;
+      accent-color: var(--coral);
+      cursor: pointer;
+    }
+
+    .choice-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .choice-pills.two-col {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .choice-pill {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 6px 6px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .choice-pill.is-active {
+      background: var(--yellow);
+      color: #121212;
+      box-shadow: 2px 2px 0 var(--shadow-color);
+    }
+
+    .cache-box {
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .link-danger {
       background: none;
       border: none;
-      color: #b42318;
-      text-decoration: underline;
+      color: var(--coral);
       font-family: inherit;
+      font-weight: 700;
+      text-decoration: underline;
       cursor: pointer;
       padding: 0;
+    }
+
+    /* History List */
+    .history-empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .history-item {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: var(--surface-soft);
+    }
+
+    .history-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .history-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .mini-act {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .mini-act:hover { background: var(--yellow); color: #121212; }
+
+    /* Highlight Strip below Studio */
+    .tri-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 26px;
+    }
+
+    .tri-grid h3 {
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .tri-grid p {
+      margin: 0;
+      font-size: 0.93rem;
+    }
+
+    /* ==================== DOCS LAYOUT (Sakhiya-inspired) ==================== */
+    .docs-layout {
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .docs-toc {
+      position: sticky;
+      top: 90px;
+    }
+
+    .docs-toc h3 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .toc-list a {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 7px;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      border: 2px solid transparent;
+    }
+
+    .toc-list a:hover {
+      background: var(--yellow);
+      color: #121212;
+      border-color: var(--border);
+    }
+
+    .lang-filter {
+      display: inline-flex;
+      gap: 6px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .docs-section {
+      margin-bottom: 24px;
+      scroll-margin-top: 92px;
+    }
+
+    .docs-section h2 {
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .docs-section h3 {
+      font-size: 1.12rem;
+      margin: 18px 0 8px;
+    }
+
+    .docs-section p {
+      margin: 0 0 12px;
+    }
+
+    .docs-section ul, .docs-section ol {
+      margin: 0 0 14px;
+      padding-left: 22px;
+    }
+
+    .docs-section li { margin-bottom: 6px; }
+
+    /* Code Blocks with Copy */
+    .code-wrap {
+      position: relative;
+      margin: 12px 0 16px;
+      border: var(--bw) solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--code-bg);
+      color: var(--code-ink);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      background: #27272A;
+      border-bottom: 1.5px solid #3F3F46;
+      font-size: 0.78rem;
+      font-family: "JetBrains Mono", monospace;
+      color: #D4D4D8;
+    }
+
+    .copy-btn {
+      background: var(--yellow);
+      color: #121212;
+      border: 1.5px solid #121212;
+      border-radius: 5px;
+      padding: 2px 10px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover { background: var(--mint); }
+
+    .code-wrap pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    /* Tables */
+    .table-scroll {
+      overflow-x: auto;
+      margin: 12px 0 16px;
+      border: var(--bw) solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table.nb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+      background: var(--surface);
+    }
+
+    table.nb-table th, table.nb-table td {
+      text-align: left;
+      padding: 10px 13px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    table.nb-table th {
+      background: var(--surface-soft);
+      font-family: "Space Grotesk", "Mukta", sans-serif;
+      font-weight: 800;
+    }
+
+    table.nb-table tr:last-child td { border-bottom: none; }
+
+    /* ==================== PLUGIN & ABOUT GRIDS ==================== */
+    .two-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .policy-box {
+      border: var(--bw) solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .theme-preview-box {
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+    }
+
+    .tp-modern {
+      background: #F8FAFC;
+      color: #0F172A;
+      border: 1.5px solid #CBD5E1;
+    }
+    .tp-neo {
+      background: #FFFDF5;
+      color: #111111;
+      border: 2px solid #111111;
+      box-shadow: 4px 4px 0 #111111;
+    }
+    .tp-parchment {
+      background: #F9F4E8;
+      color: #2B2118;
+      border: 1.5px dashed #B59F7E;
+    }
+
+    .tp-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--coral);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ==================== FOOTER ==================== */
+    footer.site-footer {
+      border-top: var(--bw) solid var(--border);
+      background: var(--surface);
+      padding: 22px 0;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+
+    .footer-credit a {
+      font-weight: 800;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-weight: 700;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+    }
+    .footer-links a:hover { text-decoration: underline; }
+
+    /* Language visibility helpers for Docs/About */
+    .lang-en.is-hidden, .lang-ne.is-hidden { display: none !important; }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 900px) {
+      .studio-grid, .docs-layout, .tri-grid, .two-grid {
+        grid-template-columns: 1fr;
+      }
+      .docs-toc { position: static; }
+    }
+
+    @media (max-width: 600px) {
+      .topbar-inner { gap: 10px; }
+      .nav-tabs { width: 100%; order: 3; }
+      .nav-tab { padding: 5px 10px; font-size: 0.88rem; }
+      .nb-card { padding: 16px; }
+      textarea.studio-textarea { min-height: 165px; font-size: 1.12rem; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>KanxeY Voice · नेपाली TTS स्टुडियो</h1>
-      <p class="sub">ब्राउजरभित्रै चल्ने निजी नेपाली आवाज — पहिलो पटक मात्र १६.१ MB डाउनलोड, त्यसपछि डिभाइस क्यासबाट तुरुन्त प्ले।</p>
-    </header>
 
-    <main class="card">
-      <div class="examples">
-        <button class="chip" data-text="नमस्ते, यो मेरो आफ्नै नेपाली आवाजको परीक्षण हो। आजको दिन निकै रमाइलो छ।">परिचय</button>
-        <button class="chip" data-text="नेपाल हिमाल, पहाड र तराईको सुन्दर सङ्गम हो। यहाँको संस्कृति र भाषा हाम्रो गौरव हो।">नेपाल वर्णन</button>
-        <button class="chip" data-text="ताजा समाचार, साहित्य र सिर्जनात्मक कथाहरू अब आफ्नै नेपाली आवाजमा सुन्नुहोस्।">समाचार शैली</button>
+  <!-- ==================== STICKY NEO-BRUTALIST HEADER ==================== -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#studio" class="brand" data-nav="studio" aria-label="KanxeY Voice Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <line x1="4" y1="10" x2="4" y2="14"/>
+            <line x1="8" y1="6" x2="8" y2="18"/>
+            <line x1="12" y1="3" x2="12" y2="21"/>
+            <line x1="16" y1="7" x2="16" y2="17"/>
+            <line x1="20" y1="10" x2="20" y2="14"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          KanxeY Voice
+          <span class="brand-tag">नेपाली TTS</span>
+        </span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Primary navigation">
+        <button type="button" class="nav-tab is-active" data-nav="studio">Studio</button>
+        <button type="button" class="nav-tab" data-nav="plugin">WordPress Plugin</button>
+        <button type="button" class="nav-tab" data-nav="docs">Docs</button>
+        <button type="button" class="nav-tab" data-nav="about">About &amp; License</button>
+      </nav>
+
+      <div class="top-actions">
+        <a class="dev-pill" href="https://kanxey.com" target="_blank" rel="noopener">kanxey.com ↗</a>
+        <a class="icon-btn" href="https://github.com/kanxey/kanxey-tts" target="_blank" rel="noopener" title="GitHub Repository" aria-label="GitHub Repository">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.72-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.31.1-2.72 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.46.1 2.72.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/></svg>
+        </a>
+        <a class="icon-btn" href="https://huggingface.co/Kanxey/kanxey-nepali-tts" target="_blank" rel="noopener" title="Hugging Face Model Card" aria-label="Hugging Face Model">
+          <span style="font-size:1.1rem;" aria-hidden="true">🤗</span>
+        </a>
+        <button type="button" class="icon-btn" id="themeToggle" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== VIEW 1: SPEECH STUDIO ==================== -->
+    <section id="view-studio" class="view is-active" aria-labelledby="studio-heading">
+      <div class="page-hero">
+        <h1 id="studio-heading">KanxeY Speech Studio · नेपाली भ्वाइस स्टुडियो</h1>
+        <p class="lead">
+          Turn Nepali text into clear, natural speech right inside your browser — powered by the original voice of
+          <strong>Krishna Paksha Thapa ('KanxeY')</strong>, running 100% locally via WebAssembly.
+        </p>
+        <div class="pill-row">
+          <span class="pill pill-mint">Free for Non-Commercial &amp; Education · CC BY-NC 4.0</span>
+          <span class="pill pill-yellow">16.14 MB Q8 ONNX · Zero Server Load</span>
+          <span class="pill pill-lavender">Original Voice · Continuously Refined</span>
+          <span class="pill pill-sky">WordPress Plugin v1.1.3 Included</span>
+        </div>
       </div>
 
-      <textarea id="textInput" placeholder="यहाँ नेपाली पाठ लेख्नुहोस् वा पेस्ट गर्नुहोस्...">नमस्ते, यो मेरो आफ्नै नेपाली आवाजको परीक्षण हो। आजको दिन निकै रमाइलो छ।</textarea>
-      <div class="meta-row">
-        <span id="charCount">० अक्षर</span>
-        <span>छिटो सुन्न: Ctrl + Enter</span>
+      <div class="studio-grid">
+        <!-- LEFT COLUMN: TEXT INPUT & PLAYER -->
+        <div class="nb-card">
+          <div class="card-head">
+            <h2>Text Input · नेपाली पाठ</h2>
+            <div class="input-tools">
+              <select id="exampleSelect" class="nb-select" aria-label="Choose example text">
+                <option value="">Examples · नमुना छान्नुहोस् ▾</option>
+                <option value="intro">परिचय (Introduction)</option>
+                <option value="news">समाचार शैली (News Style)</option>
+                <option value="lit">साहित्य / कथा (Literature)</option>
+                <option value="mixed">नेपाली + अङ्ग्रेजी (Mixed Tech)</option>
+                <option value="nums">अङ्क, समय र मुद्रा (Numbers &amp; Time)</option>
+              </select>
+              <button type="button" class="icon-btn" id="clearTextBtn" title="Clear text" aria-label="Clear text" style="width:34px;height:34px;">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="chip-row">
+            <button type="button" class="example-chip" data-example="intro">परिचय</button>
+            <button type="button" class="example-chip" data-example="news">समाचार शैली</button>
+            <button type="button" class="example-chip" data-example="lit">साहित्य र कथा</button>
+            <button type="button" class="example-chip" data-example="mixed">अङ्ग्रेजी मिश्रित</button>
+            <button type="button" class="example-chip" data-example="nums">अङ्क र समय</button>
+          </div>
+
+          <textarea id="textInput" class="studio-textarea" placeholder="यहाँ नेपाली पाठ लेख्नुहोस् वा पेस्ट गर्नुहोस्...">नमस्ते! यो कृष्णपक्ष थापा 'कान्छे' को मौलिक नेपाली आवाज हो। तपाईंको ब्राउजरभित्रै चल्ने यो एआई स्टुडियोबाट ताजा समाचार, साहित्य र लेखहरू स्पष्ट नेपाली स्वरमा सुन्न सक्नुहुन्छ।</textarea>
+
+          <div class="input-meta">
+            <span>नेपाली · अङ्क र समय · स्मार्ट अङ्ग्रेजी उच्चारण</span>
+            <span id="counterMeta">0 characters · 0 words</span>
+          </div>
+
+          <div class="studio-actions">
+            <button type="button" id="speakBtn" class="nb-btn nb-btn-primary">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <span>Speak · सुन्नुहोस्</span>
+            </button>
+            <span class="kbd-hint">Ctrl + ↵</span>
+            <button type="button" id="downloadBtn" class="nb-btn nb-btn-secondary" disabled>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download WAV</span>
+            </button>
+          </div>
+
+          <div id="statusPanel" class="status-panel">
+            <div class="status-top">
+              <span id="statusText">तयार छ · Ready to synthesize in your browser.</span>
+              <span id="statsTag" style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;"></span>
+            </div>
+            <div id="barWrap" class="progress-track">
+              <div id="bar" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div id="audioOutput" class="audio-output">
+            <audio id="player" controls></audio>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: SETTINGS & HISTORY -->
+        <aside class="nb-card" aria-label="Studio settings and history">
+          <div class="seg-tabs" role="tablist">
+            <button type="button" class="seg-btn is-active" data-side="settings" role="tab" aria-selected="true">Settings</button>
+            <button type="button" class="seg-btn" data-side="history" role="tab" aria-selected="false">History (<span id="historyCount">0</span>)</button>
+          </div>
+
+          <!-- SETTINGS PANEL -->
+          <div id="panel-settings" class="side-panel is-active">
+            <div class="setting-block">
+              <div class="setting-label">
+                <span>Voice Model</span>
+                <a href="#docs" data-nav="docs" style="font-size:0.82rem;color:var(--coral);text-decoration:none;">Details ↗</a>
+              </div>
+
+              <div class="model-option is-selected">
+                <div>
+                  <div class="model-name"><span class="model-dot"></span> KanxeY Medium Q8</div>
+                  <div class="model-meta">Original Nepali voice · 22.05 kHz · Piper VITS INT8</div>
+                </div>
+                <span class="size-tag">16.1 MB</span>
+              </div>
+
+              <div class="model-option is-upcoming">
+                <div>
+                  <div class="model-name">KanxeY Voice v2 <span class="size-tag" style="background:var(--lavender);color:#121212;">Refining</span></div>
+                  <div class="model-meta">Expanded dataset &amp; deeper sentence cadence — in progress.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-label">
+                <span>Speaking Speed · बोल्ने गति</span>
+                <span id="speedVal" class="size-tag">1.0x</span>
+              </div>
+              <input id="speedRange" class="range-input" type="range" min="0.75" max="1.4" step="0.05" value="1.0" />
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-label"><span>Pause Profile · पज शैली</span></div>
+              <div class="choice-pills" id="pausePills">
+                <button type="button" class="choice-pill is-active" data-pause="balanced">सन्तुलित</button>
+                <button type="button" class="choice-pill" data-pause="news">समाचार</button>
+                <button type="button" class="choice-pill" data-pause="literature">साहित्य</button>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-label"><span>English Words · अङ्ग्रेजी शब्द</span></div>
+              <div class="choice-pills two-col" id="englishPills">
+                <button type="button" class="choice-pill is-active" data-en="transliterate">स्मार्ट नेपाली</button>
+                <button type="button" class="choice-pill" data-en="skip">Skip English</button>
+              </div>
+            </div>
+
+            <div class="setting-block" style="margin-bottom:0;">
+              <div class="setting-label"><span>Browser Cache</span></div>
+              <div class="cache-box">
+                <span id="cacheInfo">Checking cache...</span>
+                <button type="button" id="clearCacheBtn" class="link-danger">Clear Cache</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- HISTORY PANEL -->
+          <div id="panel-history" class="side-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span style="font-size:0.85rem;color:var(--muted);">Saved locally in this browser tab</span>
+              <button type="button" id="clearHistoryBtn" class="link-danger" style="font-size:0.82rem;">Clear All</button>
+            </div>
+            <div id="historyList">
+              <div class="history-empty">अहिलेसम्म कुनै अडियो बनेको छैन।<br/>Generate speech to see your clips here.</div>
+            </div>
+          </div>
+        </aside>
       </div>
 
-      <div class="controls">
-        <span class="badge">मोडेल: KanxeY Medium Q8 (16.1 MB)</span>
-        <label class="speed-box">
-          बोल्ने गति: <span id="speedVal">1.0x</span>
-          <input id="speedRange" type="range" min="0.75" max="1.4" step="0.05" value="1.0" />
-        </label>
+      <!-- BOTTOM 3-CARD VALUE STRIP -->
+      <div class="tri-grid">
+        <div class="nb-card nb-card-mint">
+          <h3>🔒 100% Private · शून्य सर्भर भार</h3>
+          <p>Runs completely on your device via WebAssembly. Your text never leaves the browser, and after the first 16.1 MB download, it loads from cache instantly.</p>
+        </div>
+        <div class="nb-card nb-card-yellow">
+          <h3>🎓 Free for Non-Commercial &amp; Education</h3>
+          <p>Licensed under <strong>CC BY-NC 4.0</strong> — free for schools, universities, researchers &amp; social organizations. Credit link to <a href="https://kanxey.com" target="_blank" rel="noopener"><strong>kanxey.com</strong></a> must remain visible.</p>
+        </div>
+        <div class="nb-card nb-card-sky">
+          <h3>🔌 WordPress Audio Player (v1.1.3)</h3>
+          <p style="margin-bottom:12px;">Add this Nepali AI audio player above every WordPress post in 60 seconds with zero API fees.</p>
+          <button type="button" class="nb-btn nb-btn-dark" data-nav="plugin" style="padding:7px 14px;font-size:0.88rem;">Get WordPress Plugin →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: WORDPRESS PLUGIN ==================== -->
+    <section id="view-plugin" class="view" aria-labelledby="plugin-heading">
+      <div class="page-hero">
+        <h1 id="plugin-heading">KanxeY Voice TTS · WordPress Plugin</h1>
+        <p class="lead">
+          Lightweight, LiteSpeed-Cache-friendly Nepali AI audio player that appears right above every WordPress post — zero monthly API bills, powered by your browser.
+        </p>
       </div>
 
-      <div class="actions">
-        <button id="speakBtn" class="primary">सुन्नुहोस् (Speak)</button>
-        <button id="downloadBtn" class="secondary" disabled>WAV सेभ गर्नुहोस्</button>
+      <div class="nb-card nb-card-sky" style="margin-bottom:24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;">
+          <div style="max-width:640px;">
+            <span class="pill pill-yellow" style="margin-bottom:10px;">Release v1.1.3 · Stable · ~30 KB ZIP</span>
+            <h2 style="font-size:1.7rem;margin-bottom:8px;">Download KanxeY Voice TTS for WordPress</h2>
+            <p style="margin:0;">
+              Free for non-commercial, non-profit, educational, academic research, and social organizations under <strong>CC BY-NC 4.0</strong>. Includes instant sentence streaming, smart English pronunciation, and 3 built-in visual styles.
+            </p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <a href="./downloads/kanxey-voice-tts-v1.1.3.zip" download class="nb-btn nb-btn-primary">
+              ⬇ Download Plugin ZIP (v1.1.3)
+            </a>
+            <a href="https://github.com/kanxey/kanxey-tts" target="_blank" rel="noopener" class="nb-btn nb-btn-secondary">
+              View Source on GitHub ↗
+            </a>
+          </div>
+        </div>
       </div>
 
-      <div class="status-box">
-        <div id="statusText">तयार छ।</div>
-        <div id="barWrap" class="bar-wrap"><div id="bar" class="bar"></div></div>
+      <!-- 3 PLAYER STYLES -->
+      <div class="tri-grid" style="margin-top:0;margin-bottom:24px;">
+        <div class="nb-card">
+          <h3>1. Modern Clean (आधुनिक सफा)</h3>
+          <p style="color:var(--muted);font-size:0.88rem;">Ideal for news portals &amp; blogs.</p>
+          <div class="theme-preview-box tp-modern">
+            <span class="tp-circle">▶</span>
+            <div style="min-width:0;">यो लेख सुन्नुहोस्<div style="font-size:0.75rem;font-weight:500;opacity:0.75;">करिब ३ मिनेट · एआई नेपाली आवाज</div></div>
+            <img src="https://kanxeytales.com/wp-content/themes/kanxey-tales/assets/img/kanxey-logo.gif" alt="Powered by KanxeY" title="Powered by KanxeY" style="height:26px;width:auto;margin-left:auto;flex-shrink:0;" />
+          </div>
+        </div>
+        <div class="nb-card">
+          <h3>2. Neo-Brutalism (नियो–ब्रुटालिजम)</h3>
+          <p style="color:var(--muted);font-size:0.88rem;">Bold ink border &amp; punchy shadow.</p>
+          <div class="theme-preview-box tp-neo">
+            <span class="tp-circle" style="border:2px solid #111;">▶</span>
+            <div style="min-width:0;">यो लेख सुन्नुहोस्<div style="font-size:0.75rem;font-weight:500;opacity:0.75;">करिब ३ मिनेट · एआई नेपाली आवाज</div></div>
+            <img src="https://kanxeytales.com/wp-content/themes/kanxey-tales/assets/img/kanxey-logo.gif" alt="Powered by KanxeY" title="Powered by KanxeY" style="height:26px;width:auto;margin-left:auto;flex-shrink:0;" />
+          </div>
+        </div>
+        <div class="nb-card">
+          <h3>3. Vintage Parchment (साहित्यिक)</h3>
+          <p style="color:var(--muted);font-size:0.88rem;">Warm dashed frame for poetry &amp; literature.</p>
+          <div class="theme-preview-box tp-parchment">
+            <span class="tp-circle" style="background:#7C4D2B;">▶</span>
+            <div style="min-width:0;">यो लेख सुन्नुहोस्<div style="font-size:0.75rem;font-weight:500;opacity:0.75;">करिब ३ मिनेट · एआई नेपाली आवाज</div></div>
+            <img src="https://kanxeytales.com/wp-content/themes/kanxey-tales/assets/img/kanxey-logo.gif" alt="Powered by KanxeY" title="Powered by KanxeY" style="height:26px;width:auto;margin-left:auto;flex-shrink:0;" />
+          </div>
+        </div>
       </div>
 
-      <audio id="player" controls></audio>
-    </main>
+      <!-- INSTALLATION GUIDE (EN FIRST, THEN NE) -->
+      <div class="two-grid" style="margin-bottom:24px;">
+        <div class="nb-card">
+          <span class="pill pill-sky" style="margin-bottom:10px;">English · Installation Guide</span>
+          <h3 style="font-size:1.25rem;margin-bottom:12px;">Install in 3 Simple Steps</h3>
+          <ol style="padding-left:20px;margin:0;">
+            <li style="margin-bottom:8px;"><strong>Upload ZIP:</strong> In WordPress Admin, go to <strong>Plugins → Add New Plugin → Upload Plugin</strong>, select <code>kanxey-voice-tts-v1.1.3.zip</code>, and click <strong>Install Now → Activate</strong>.</li>
+            <li style="margin-bottom:8px;"><strong>Customize Style:</strong> Open <strong>Settings → KanxeY Voice TTS</strong> to choose your visual theme, accent color, pause profile (Balanced / News / Literature), and custom pronunciation words.</li>
+            <li style="margin-bottom:8px;"><strong>Purge Cache &amp; Test:</strong> If using LiteSpeed Cache or WP Rocket, click <strong>Purge All</strong> and open any Nepali post in an Incognito window.</li>
+            <li><strong>Manual Shortcode:</strong> Place <code>[kanxey_voice_player]</code> anywhere inside posts or pages.</li>
+          </ol>
+        </div>
 
-    <footer>
-      <span>WebAssembly इन्जिन · टेक्स्ट कुनै सर्भरमा जाँदैन</span>
-      <span>
-        <span id="cacheInfo">क्यास जाँच हुँदैछ...</span> ·
-        <button id="clearCacheBtn" class="link-btn">क्यास हटाउनुहोस्</button>
-      </span>
-    </footer>
-  </div>
+        <div class="nb-card">
+          <span class="pill pill-mint" style="margin-bottom:10px;">नेपाली · इन्स्टलेसन गाइड</span>
+          <h3 style="font-size:1.25rem;margin-bottom:12px;">३ सरल चरणमा सेटअप गर्नुहोस्</h3>
+          <ol style="padding-left:20px;margin:0;">
+            <li style="margin-bottom:8px;"><strong>प्लगइन अपलोड:</strong> WordPress ड्यासबोर्डको <strong>Plugins → Add New Plugin → Upload Plugin</strong> मा गएर <code>kanxey-voice-tts-v1.1.3.zip</code> अपलोड गरी <strong>Activate</strong> गर्नुहोस्।</li>
+            <li style="margin-bottom:8px;"><strong>सेटिङ्स मिलाउनुहोस्:</strong> <strong>Settings → KanxeY Voice TTS</strong> बाट डिजाइन शैली, मुख्य रङ, पज शैली र विशेष शब्दको उच्चारण सूची छान्नुहोस् (मोडल लिङ्क पहिले नै सेट छ)।</li>
+            <li style="margin-bottom:8px;"><strong>क्यास सफा गरी जाँच:</strong> LiteSpeed वा अन्य क्यास प्लगइन <strong>Purge All</strong> गरी Incognito विन्डोमा कुनै नेपाली पोस्ट खोलेर <strong>Play</strong> थिच्नुहोस्।</li>
+            <li><strong>सर्टकोड:</strong> पोस्टको जुनसुकै ठाउँमा राख्न <code>[kanxey_voice_player]</code> प्रयोग गर्नुहोस्।</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="nb-card nb-card-yellow">
+        <h3 style="font-size:1.15rem;margin-bottom:6px;">⚠️ Mandatory Attribution Notice · अनिवार्य क्रेडिट नीति</h3>
+        <p style="margin:0;">
+          <strong>EN:</strong> Free use applies strictly to non-commercial, non-profit, educational, research, and social institutions under <strong>CC BY-NC 4.0</strong>. The developer credit and link to <a href="https://kanxey.com" target="_blank" rel="noopener"><strong>kanxey.com</strong></a> (Krishna Paksha Thapa 'KanxeY') <strong>must not be removed or hidden</strong>. Commercial websites must obtain a commercial license.<br/>
+          <strong>नेपाली:</strong> यो प्लगइन तथा आवाज गैर–व्यावसायिक, गैर–नाफामूलक, शैक्षिक, अनुसन्धान र सामाजिक संस्थाहरूका लागि पूर्ण रूपमा निःशुल्क छ। प्रयोग गर्दा विकासकर्ता <strong>कृष्णपक्ष थापा 'KanxeY'</strong> को क्रेडिट र <a href="https://kanxey.com" target="_blank" rel="noopener"><strong>kanxey.com</strong></a> लिङ्क हटाउन वा लुकाउन पाइने छैन।
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: DEVELOPER DOCS (EN FIRST, THEN NE) ==================== -->
+    <section id="view-docs" class="view" aria-labelledby="docs-heading">
+      <div class="page-hero">
+        <h1 id="docs-heading">Developer Guide &amp; Documentation</h1>
+        <p class="lead">
+          Integrate KanxeY Voice into any website, WordPress blog, or Python pipeline. English documentation first, followed by Nepali (नेपाली डकुमेन्टेसन).
+        </p>
+        <div class="lang-filter" role="group" aria-label="Documentation language filter">
+          <button type="button" class="choice-pill is-active" data-lang-filter="both">English + नेपाली (Default)</button>
+          <button type="button" class="choice-pill" data-lang-filter="en">English Only</button>
+          <button type="button" class="choice-pill" data-lang-filter="ne">नेपाली मात्र</button>
+        </div>
+      </div>
+
+      <div class="docs-layout">
+        <!-- STICKY TOC SIDEBAR -->
+        <aside class="nb-card docs-toc" style="padding:16px;">
+          <h3>On this page</h3>
+          <ul class="toc-list">
+            <li><a href="#doc-quickstart">Quick Start (Browser)</a></li>
+            <li><a href="#doc-models">Voice Model Specs</a></li>
+            <li><a href="#doc-wordpress">WordPress Integration</a></li>
+            <li><a href="#doc-python">Python / Piper CLI</a></li>
+            <li><a href="#doc-selfhost">Self-Hosting &amp; CORS</a></li>
+            <li><a href="#doc-performance">Mobile Performance</a></li>
+            <li><a href="#doc-license">License &amp; Link Policy</a></li>
+            <li><a href="#doc-nepali" style="color:var(--coral);">नेपाली डकुमेन्टेसन ↓</a></li>
+          </ul>
+        </aside>
+
+        <!-- MAIN DOCS BODY -->
+        <div>
+          <!-- ENGLISH DOCS -->
+          <div class="lang-en">
+            <article id="doc-quickstart" class="nb-card docs-section">
+              <h2>Quick Start <span class="pill pill-sky">Browser WebAssembly</span></h2>
+              <p>
+                KanxeY Voice runs 100% client-side using <code>onnxruntime-web</code> (WASM) and <code>espeak-phonemizer</code> inside a dedicated Web Worker. No backend GPU or paid API key is required.
+              </p>
+
+              <h3>1. Direct Model URLs (Hugging Face CDN)</h3>
+              <div class="code-wrap">
+                <div class="code-head"><span>Model Endpoints</span><button type="button" class="copy-btn" data-copy="code-urls">Copy</button></div>
+                <pre id="code-urls">const MODEL_ONNX = "https://huggingface.co/Kanxey/kanxey-nepali-tts/resolve/main/ne_NP-kanxey-medium-q8.onnx";
+const MODEL_JSON = "https://huggingface.co/Kanxey/kanxey-nepali-tts/resolve/main/ne_NP-kanxey-medium-q8.onnx.json";</pre>
+              </div>
+
+              <h3>2. Minimal HTML + Web Worker Integration</h3>
+              <p>Copy <code>tts-worker.js</code> from the <a href="https://github.com/kanxey/kanxey-tts" target="_blank" rel="noopener"><strong>GitHub repository</strong></a> to your site root and call it on a button click (browsers require a user gesture to play audio):</p>
+              <div class="code-wrap">
+                <div class="code-head"><span>index.html</span><button type="button" class="copy-btn" data-copy="code-html">Copy</button></div>
+                <pre id="code-html">&lt;button id="listen"&gt;▶ सुन्नुहोस्&lt;/button&gt;
+&lt;audio id="player" controls&gt;&lt;/audio&gt;
+&lt;p&gt;Voice by &lt;a href="https://kanxey.com" target="_blank" rel="noopener"&gt;KanxeY Voice (Krishna Paksha Thapa)&lt;/a&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  const worker = new Worker("./tts-worker.js");
+  const player = document.getElementById("player");
+
+  document.getElementById("listen").onclick = () =&gt; {
+    worker.postMessage({
+      type: "speak",
+      text: "नमस्ते, यो कृष्णपक्ष थापा कान्छेको मौलिक नेपाली आवाज हो।",
+      speed: 1.0,
+      pauseProfile: "balanced",
+      englishMode: "transliterate",
+      modelUrl: "https://huggingface.co/Kanxey/kanxey-nepali-tts/resolve/main/ne_NP-kanxey-medium-q8.onnx",
+      configUrl: "https://huggingface.co/Kanxey/kanxey-nepali-tts/resolve/main/ne_NP-kanxey-medium-q8.onnx.json"
+    });
+  };
+
+  worker.onmessage = (e) =&gt; {
+    if (e.data.type === "audio") {
+      player.src = URL.createObjectURL(new Blob([e.data.wavBuffer], { type: "audio/wav" }));
+      player.play();
+    }
+  };
+&lt;/script&gt;</pre>
+              </div>
+            </article>
+
+            <article id="doc-models" class="nb-card docs-section">
+              <h2>Voice Model Specifications</h2>
+              <p>
+                Trained on the original recorded Nepali voice of <strong>Krishna Paksha Thapa ('KanxeY')</strong> using the Piper VITS medium architecture, then compressed via browser-safe per-channel INT8 (<code>DequantizeLinear</code>) quantization from 60.57 MB down to <strong>16.14 MB</strong> with crisp speech clarity.
+              </p>
+              <div class="table-scroll">
+                <table class="nb-table">
+                  <thead>
+                    <tr>
+                      <th>Model ID</th>
+                      <th>Size</th>
+                      <th>Sample Rate</th>
+                      <th>Architecture</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>ne_NP-kanxey-medium-q8.onnx</code></td>
+                      <td><strong>16.14 MB</strong></td>
+                      <td>22,050 Hz</td>
+                      <td>Piper VITS Medium · Per-Channel INT8 (Q8)</td>
+                      <td><span class="pill pill-mint" style="padding:2px 8px;font-size:0.75rem;">Active Default</span></td>
+                    </tr>
+                    <tr>
+                      <td><code>kanxey-nepali-v2</code></td>
+                      <td>~16 MB (planned)</td>
+                      <td>22,050 Hz</td>
+                      <td>Extended dataset · Enhanced cadence &amp; prosody</td>
+                      <td><span class="pill pill-lavender" style="padding:2px 8px;font-size:0.75rem;">Actively Refining</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p style="font-size:0.92rem;color:var(--muted);">
+                <strong>Tuning Defaults:</strong> <code>length_scale: 1.12</code> (calm, clear news pace), <code>noise_scale: 0.667</code>, <code>noise_w: 0.65</code>. The config JSON is fetched network-first so tuning updates apply immediately without forcing users to re-download the 16.14 MB ONNX file.
+              </p>
+            </article>
+
+            <article id="doc-wordpress" class="nb-card docs-section">
+              <h2>WordPress Plugin Integration</h2>
+              <ul>
+                <li><strong>Auto-Injection:</strong> Automatically displays above (or below) selected post types via <code>the_content</code> filter.</li>
+                <li><strong>Manual Shortcode:</strong> Insert <code>[kanxey_voice_player]</code> in Gutenberg, Classic Editor, or PHP templates via <code>echo do_shortcode('[kanxey_voice_player]');</code>.</li>
+                <li><strong>Per-Post Control:</strong> Use the sidebar meta box in the post editor to hide the player on individual posts.</li>
+                <li><strong>Caching Plugins:</strong> Compatible with LiteSpeed Cache, WP Super Cache, and WP Rocket. If JS Combine/Minify interferes with the worker, exclude <code>kanxey-voice-tts</code> from JS optimization.</li>
+              </ul>
+            </article>
+
+            <article id="doc-python" class="nb-card docs-section">
+              <h2>Offline / Python CLI Usage (Piper)</h2>
+              <p>You can also run the exact same 16.14 MB model locally on macOS, Linux, or Windows using <code>piper-tts</code>:</p>
+              <div class="code-wrap">
+                <div class="code-head"><span>Terminal (Bash / Zsh)</span><button type="button" class="copy-btn" data-copy="code-cli">Copy</button></div>
+                <pre id="code-cli">pip install piper-tts
+echo "नमस्ते, यो कृष्णपक्ष थापा कान्छेको मौलिक नेपाली आवाज हो।" | \
+  piper -m ne_NP-kanxey-medium-q8.onnx -f output.wav</pre>
+              </div>
+            </article>
+
+            <article id="doc-selfhost" class="nb-card docs-section">
+              <h2>Self-Hosting &amp; CORS</h2>
+              <ul>
+                <li>Download <code>ne_NP-kanxey-medium-q8.onnx</code> and <code>ne_NP-kanxey-medium-q8.onnx.json</code> from <a href="https://huggingface.co/Kanxey/kanxey-nepali-tts" target="_blank" rel="noopener"><strong>Hugging Face</strong></a> and host them on your own server or CDN (such as Cloudflare R2 or GitHub Pages).</li>
+                <li>If served from a different origin than your webpage, ensure <code>Access-Control-Allow-Origin: *</code> is enabled.</li>
+                <li>In WordPress, simply paste your custom URLs into <strong>Settings → KanxeY Voice TTS</strong>.</li>
+              </ul>
+            </article>
+
+            <article id="doc-performance" class="nb-card docs-section">
+              <h2>Mobile Performance &amp; Limits</h2>
+              <ul>
+                <li><strong>Lazy Loading:</strong> Nothing downloads when a reader opens your page — your PageSpeed and SEO score stay untouched.</li>
+                <li><strong>One-Time Download:</strong> The 16.14 MB Q8 model downloads once upon clicking Play and stays stored in browser Cache Storage for instant repeat playback.</li>
+                <li><strong>Sentence Streaming:</strong> The WordPress plugin synthesizes sentence-by-sentence with a 2-sentence lookahead buffer, so audio begins within seconds even on 2,000+ word articles.</li>
+                <li><strong>Non-Blocking UI:</strong> Synthesis runs inside a background Web Worker; scrolling and reading stay smooth.</li>
+                <li><strong>Current Scope:</strong> Optimized for Devanagari Nepali with smart English-to-Nepali transliteration for common tech/news words. Pronunciation and cadence are actively being improved in upcoming training cycles.</li>
+              </ul>
+            </article>
+
+            <article id="doc-license" class="nb-card nb-card-yellow docs-section">
+              <h2>License &amp; Non-Removable Attribution Policy</h2>
+              <p><strong>Model &amp; Public Release License:</strong> Creative Commons Attribution-NonCommercial 4.0 International (<code>CC BY-NC 4.0</code>).</p>
+              <ul>
+                <li><strong>Free Non-Commercial Use:</strong> Free for personal projects, schools, colleges, universities, academic research, NGOs, and non-profit social organizations.</li>
+                <li><strong>Mandatory Non-Removable Link:</strong> Every deployment, website, app, or WordPress site using KanxeY Voice must display visible attribution to <strong>Krishna Paksha Thapa ('KanxeY')</strong> with an active, clickable link to <a href="https://kanxey.com" target="_blank" rel="noopener"><strong>https://kanxey.com</strong></a>. Removing, obscuring, or altering this link is prohibited.</li>
+                <li><strong>Commercial Use:</strong> For-profit businesses, commercial media portals, and paid services must obtain explicit written permission / commercial licensing via <a href="https://kanxey.com" target="_blank" rel="noopener"><strong>kanxey.com</strong></a>.</li>
+                <li><strong>Voice Rights:</strong> The model represents Krishna Paksha Thapa's original voice. Voice impersonation, unauthorized cloning, or deceptive use is strictly forbidden.</li>
+              </ul>
+            </article>
+          </div>
+
+          <!-- NEPALI DOCS -->
+          <div class="lang-ne">
+            <article id="doc-nepali" class="nb-card docs-section" style="border-color:var(--coral);">
+              <h2>नेपाली डकुमेन्टेसन <span class="pill pill-coral">Nepali Guide</span></h2>
+              <p>
+                <strong>KanxeY Voice</strong> शतप्रतिशत ब्राउजरभित्रै (WebAssembly) चल्ने नेपाली टेक्स्ट–टु–स्पिच (TTS) प्रणाली हो। यसमा <strong>कृष्णपक्ष थापा 'KanxeY'</strong> को आफ्नै मौलिक नेपाली स्वरलाई १६.१४ MB को हल्का <code>Q8 ONNX</code> मोडलमा तयार पारिएको छ, जसलाई आगामी संस्करणहरूमा थप डाटासेटसहित अझ परिमार्जन गर्दै लगिनेछ।
+              </p>
+
+              <h3>१. मुख्य विशेषताहरू</h3>
+              <ul>
+                <li><strong>शून्य सर्भर र API खर्च:</strong> पाठ कुनै बाहिरी सर्भरमा नपठाई पाठककै मोबाइल वा कम्प्युटरमा अडियो बन्छ।</li>
+                <li><strong>एकपटक मात्र डाउनलोड:</strong> पहिलो पटक Play थिच्दा मात्र १६.१४ MB फाइल डाउनलोड भई ब्राउजर क्यासमा बस्छ; त्यसपछिका सबै लेखमा तुरुन्तै बज्छ।</li>
+                <li><strong>स्मार्ट अङ्ग्रेजी र विरामचिह्न:</strong> नेपाली लेखभित्र आउने अङ्ग्रेजी शब्द (जस्तै <code>Facebook</code>, <code>AI</code>, <code>WordPress</code>), समय (<code>१०:३०</code>), अङ्क, प्रतिशत र पूर्णविरामको पजलाई स्वाभाविक रूपमा पढ्छ।</li>
+                <li><strong>WordPress प्लगइन (v1.1.3):</strong> हरेक पोस्टको सुरुमा देखिने आधुनिक, नियो–ब्रुटालिजम वा साहित्यिक शैलीको अडियो प्लेयर सजिलै जोड्न सकिन्छ।</li>
+              </ul>
+
+              <h3>२. वेबसाइट वा WordPress मा कसरी जोड्ने?</h3>
+              <ol>
+                <li><strong>WordPress प्रयोगकर्ताका लागि:</strong> माथिको <em>WordPress Plugin</em> ट्याबबाट <code>kanxey-voice-tts-v1.1.3.zip</code> डाउनलोड गरी <strong>Plugins → Add New → Upload Plugin</strong> बाट इन्स्टल र Activate गर्नुहोस्।</li>
+                <li><strong>अन्य HTML वेबसाइटका लागि:</strong> <a href="https://github.com/kanxey/kanxey-tts" target="_blank" rel="noopener"><strong>GitHub</strong></a> बाट <code>tts-worker.js</code> फाइल राखी माथि अङ्ग्रेजी खण्डमा दिइएको HTML कोड पेस्ट गर्नुहोस्।</li>
+                <li><strong>अफलाइन (Mac/Linux/Windows) का लागि:</strong> <code>pip install piper-tts</code> इन्स्टल गरी Hugging Face बाट डाउनलोड गरिएको <code>ne_NP-kanxey-medium-q8.onnx</code> चलाउनुहोस्।</li>
+              </ol>
+
+              <h3>३. निःशुल्क प्रयोग, लाइसेन्स र लिङ्क नीति (CC BY-NC 4.0)</h3>
+              <ul>
+                <li><strong>क–कसका लागि निःशुल्क?</strong> व्यक्तिगत प्रयोगकर्ता, विद्यालय, कलेज, विश्वविद्यालय, शैक्षिक तथा अनुसन्धान संस्था र गैर–नाफामूलक सामाजिक संस्थाहरूका लागि यो मोडल र प्लगइन <strong>पूर्ण रूपमा निःशुल्क</strong> छ।</li>
+                <li><strong>लिङ्क हटाउन नमिल्ने अनिवार्य सर्त:</strong> यो आवाज, स्टुडियो कोड वा WordPress प्लगइन प्रयोग गर्ने जुनसुकै वेबसाइट वा प्रोजेक्टमा विकासकर्ता <strong>कृष्णपक्ष थापा 'KanxeY'</strong> को नाम र <a href="https://kanxey.com" target="_blank" rel="noopener"><strong>kanxey.com</strong></a> को सक्रिय लिङ्क स्पष्ट रूपमा राख्नैपर्छ—क्रेडिट वा लिङ्क हटाउन, लुकाउन वा बदल्न पाइने छैन।</li>
+                <li><strong>व्यावसायिक प्रयोग:</strong> नाफामूलक कम्पनी, व्यावसायिक समाचार पोर्टल वा सशुल्क सेवामा प्रयोग गर्न <a href="https://kanxey.com" target="_blank" rel="noopener"><strong>kanxey.com</strong></a> मार्फत पूर्व लिखित अनुमति वा व्यावसायिक लाइसेन्स लिनु अनिवार्य छ।</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: ABOUT & LICENSE ==================== -->
+    <section id="view-about" class="view" aria-labelledby="about-heading">
+      <div class="page-hero">
+        <h1 id="about-heading">About KanxeY Voice &amp; Licensing Policy</h1>
+        <p class="lead">
+          Clear, concise overview of the creator, original voice authenticity, ongoing refinement roadmap, and CC BY-NC 4.0 licensing terms.
+        </p>
+      </div>
+
+      <!-- ENGLISH ABOUT & POLICY -->
+      <div class="two-grid" style="margin-bottom:22px;">
+        <div class="nb-card">
+          <span class="pill pill-lavender" style="margin-bottom:10px;">About · English</span>
+          <h2 style="font-size:1.45rem;margin-bottom:10px;">Built by Krishna Paksha Thapa ('KanxeY')</h2>
+          <p>
+            <strong>KanxeY Voice</strong> is an independent Nepali Text-to-Speech initiative created and developed by
+            <strong>Krishna Paksha Thapa ('KanxeY')</strong> (<a href="https://kanxey.com" target="_blank" rel="noopener"><strong>kanxey.com</strong></a>) to make natural Nepali audio accessible directly inside web browsers without expensive server infrastructure.
+          </p>
+          <p>
+            <strong>Original Voice &amp; Ongoing Refinement:</strong> The voice you hear is trained exclusively on <strong>Krishna Paksha Thapa's own original recorded voice</strong>. This release (<code>16.14 MB Q8 ONNX</code>) is actively maintained and will be continuously refined with richer Nepali datasets, smoother intonation, and improved cadence over future updates.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+            <a href="https://kanxey.com" target="_blank" rel="noopener" class="nb-btn nb-btn-primary">Visit kanxey.com ↗</a>
+            <a href="https://huggingface.co/Kanxey/kanxey-nepali-tts" target="_blank" rel="noopener" class="nb-btn nb-btn-secondary">Hugging Face Model ↗</a>
+          </div>
+        </div>
+
+        <div class="nb-card nb-card-yellow">
+          <span class="pill pill-mint" style="margin-bottom:10px;">License · CC BY-NC 4.0</span>
+          <h2 style="font-size:1.45rem;margin-bottom:10px;">Clear Usage &amp; Attribution Rules</h2>
+          <ul style="padding-left:20px;margin:0;">
+            <li style="margin-bottom:8px;"><strong>✅ Free for Non-Commercial Use:</strong> 100% free for non-profit organizations, social institutions, schools, universities, students, and academic researchers.</li>
+            <li style="margin-bottom:8px;"><strong>🔒 Non-Removable Developer Link:</strong> You <strong>must keep</strong> visible credit to <strong>Krishna Paksha Thapa ('KanxeY')</strong> with a working link to <a href="https://kanxey.com" target="_blank" rel="noopener"><strong>kanxey.com</strong></a>. Removing or hiding attribution is strictly prohibited.</li>
+            <li style="margin-bottom:8px;"><strong>💼 Commercial Use:</strong> For-profit websites, commercial media, or paid apps require a commercial license via <a href="https://kanxey.com" target="_blank" rel="noopener"><strong>kanxey.com</strong></a>.</li>
+            <li><strong>🚫 No Impersonation or Resale:</strong> Do not clone, impersonate the speaker, create misleading audio, or resell the model weights.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- NEPALI ABOUT & POLICY -->
+      <div class="two-grid">
+        <div class="nb-card">
+          <span class="pill pill-coral" style="margin-bottom:10px;">परिचय · नेपाली</span>
+          <h2 style="font-size:1.45rem;margin-bottom:10px;">कृष्णपक्ष थापा 'KanxeY' को मौलिक स्वर र पहल</h2>
+          <p>
+            <strong>KanxeY Voice</strong> नेपाली भाषालाई डिजिटल माध्यममा अझ सहज र पहुँचयोग्य बनाउन <strong>कृष्णपक्ष थापा 'KanxeY'</strong> (<a href="https://kanxey.com" target="_blank" rel="noopener"><strong>kanxey.com</strong></a>) द्वारा विकास गरिएको स्वतन्त्र नेपाली एआई टेक्स्ट–टु–स्पिच परियोजना हो।
+          </p>
+          <p style="margin-bottom:0;">
+            <strong>मौलिक आवाज र निरन्तर परिमार्जन:</strong> यस मोडलमा प्रयोग भएको आवाज <strong>कृष्णपक्ष थापाकै आफ्नै मौलिक स्वर</strong> हो। अहिले १६.१४ MB मा उपलब्ध यो संस्करणलाई आगामी दिनमा अझ धेरै नेपाली शब्द, स्वाभाविक लय र उच्चारण शुद्धतासहित निरन्तर परिमार्जन गर्दै लगिनेछ।
+          </p>
+        </div>
+
+        <div class="nb-card nb-card-mint">
+          <span class="pill pill-yellow" style="margin-bottom:10px;">नीति तथा लाइसेन्स · नेपाली</span>
+          <h2 style="font-size:1.45rem;margin-bottom:10px;">छरितो र स्पष्ट प्रयोग नीति</h2>
+          <ul style="padding-left:20px;margin:0;">
+            <li style="margin-bottom:8px;"><strong>✅ निःशुल्क प्रयोग:</strong> गैर–व्यावसायिक, गैर–नाफामूलक, शैक्षिक, अनुसन्धान तथा सामाजिक संस्थाहरूका लागि <code>CC BY-NC 4.0</code> अन्तर्गत पूर्ण रूपमा निःशुल्क।</li>
+            <li style="margin-bottom:8px;"><strong>🔒 लिङ्क हटाउन नपाइने:</strong> प्लगइन, कोड वा आवाज प्रयोग गर्दा <strong>कृष्णपक्ष थापा 'KanxeY'</strong> को क्रेडिट र <a href="https://kanxey.com" target="_blank" rel="noopener"><strong>kanxey.com</strong></a> लिङ्क अनिवार्य रूपमा राख्नुपर्छ; हटाउन वा लुकाउन पाइने छैन।</li>
+            <li style="margin-bottom:8px;"><strong>💼 व्यावसायिक अनुमति:</strong> व्यावसायिक वा नाफामूलक साइट/प्रोजेक्टका लागि <a href="https://kanxey.com" target="_blank" rel="noopener"><strong>kanxey.com</strong></a> बाट पूर्व अनुमति लिनुपर्छ।</li>
+            <li><strong>🚫 दुरुपयोग निषेध:</strong> स्वरको दुरुपयोग, भ्रामक अडियो निर्माण वा मोडल फाइल पुनः बिक्री गर्न निषेध छ।</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== GLOBAL FOOTER (NON-REMOVABLE ATTRIBUTION) ==================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-credit">
+        Text stays on your device · Developed by
+        <a href="https://kanxey.com" target="_blank" rel="noopener">Krishna Paksha Thapa ('KanxeY') — kanxey.com</a>
+      </div>
+      <div class="footer-links">
+        <a href="#studio" data-nav="studio">Studio</a>
+        <a href="#plugin" data-nav="plugin">WP Plugin</a>
+        <a href="#docs" data-nav="docs">Docs</a>
+        <a href="#about" data-nav="about">CC BY-NC 4.0 License</a>
+        <a href="https://github.com/kanxey/kanxey-tts" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="https://huggingface.co/Kanxey/kanxey-nepali-tts" target="_blank" rel="noopener">Hugging Face ↗</a>
+      </div>
+    </div>
+  </footer>
 
   <script>
-    const HF_BASE = "https://huggingface.co/Kanxey/kanxey-nepali-tts/resolve/main";
-    const MODEL_ONNX = `${HF_BASE}/ne_NP-kanxey-medium-q8.onnx`;
-    const MODEL_JSON = `${HF_BASE}/ne_NP-kanxey-medium-q8.onnx.json`;
+    (function () {
+      "use strict";
 
-    const worker = new Worker("./tts-worker.js");
-    const textInput = document.getElementById("textInput");
-    const charCount = document.getElementById("charCount");
-    const speedRange = document.getElementById("speedRange");
-    const speedVal = document.getElementById("speedVal");
-    const speakBtn = document.getElementById("speakBtn");
-    const downloadBtn = document.getElementById("downloadBtn");
-    const statusText = document.getElementById("statusText");
-    const barWrap = document.getElementById("barWrap");
-    const bar = document.getElementById("bar");
-    const player = document.getElementById("player");
-    const cacheInfo = document.getElementById("cacheInfo");
-    const clearCacheBtn = document.getElementById("clearCacheBtn");
+      const HF_BASE = "https://huggingface.co/Kanxey/kanxey-nepali-tts/resolve/main";
+      const MODEL_ONNX = HF_BASE + "/ne_NP-kanxey-medium-q8.onnx";
+      const MODEL_JSON = HF_BASE + "/ne_NP-kanxey-medium-q8.onnx.json";
 
-    let lastAudioUrl = null;
+      const EXAMPLES = {
+        intro: "नमस्ते! यो कृष्णपक्ष थापा 'कान्छे' को मौलिक नेपाली आवाज हो। तपाईंको ब्राउजरभित्रै चल्ने यो एआई स्टुडियोबाट ताजा समाचार, साहित्य र लेखहरू स्पष्ट नेपाली स्वरमा सुन्न सक्नुहुन्छ।",
+        news: "काठमाडौँ। नेपालमा प्रविधि र डिजिटल पत्रकारिताको विकाससँगै अब पाठकहरूले समाचार पढ्न मात्र होइन, आफ्नै मोबाइलको ब्राउजरबाट स्पष्ट नेपाली आवाजमा सुन्न पनि सक्ने भएका छन्।",
+        lit: "पहाडको काखमा बिहानीको पहिलो किरण छरिँदा, चिसो हावाले मनमा नयाँ उमङ्ग भरिदिन्छ। अक्षरहरू जब आवाज बन्छन्, कथा अझ जीवन्त भएर बोलिदिन्छ।",
+        mixed: "KanxeY Voice एक आधुनिक WordPress plugin हो, जसमा AI र WebAssembly प्रविधि प्रयोग गरिएको छ। यसले Facebook, YouTube र Google जस्ता शब्दहरू पनि सहजै उच्चारण गर्छ।",
+        nums: "आज बिहान १०:३० बजे सुरु भएको कार्यक्रममा १,५०,००० रुपैयाँ र २५ प्रतिशत छुटको घोषणा गरियो। यो मोडलको साइज जम्मा १६.१४ MB मात्र छ।"
+      };
 
-    function updateCharCount() {
-      charCount.textContent = `${textInput.value.length} अक्षर`;
-    }
-    updateCharCount();
-    textInput.addEventListener("input", updateCharCount);
-
-    speedRange.addEventListener("input", () => {
-      speedVal.textContent = `${Number(speedRange.value).toFixed(2).replace(/\.00$/, ".0")}x`;
-    });
-
-    document.querySelectorAll(".chip").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        textInput.value = btn.dataset.text;
-        updateCharCount();
+      /* ==================== THEME TOGGLE ==================== */
+      const themeBtn = document.getElementById("themeToggle");
+      const savedTheme = localStorage.getItem("kanxey-tts-theme");
+      if (savedTheme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      themeBtn.addEventListener("click", () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (isDark) {
+          document.documentElement.removeAttribute("data-theme");
+          localStorage.setItem("kanxey-tts-theme", "light");
+        } else {
+          document.documentElement.setAttribute("data-theme", "dark");
+          localStorage.setItem("kanxey-tts-theme", "dark");
+        }
       });
-    });
 
-    function triggerSpeak() {
-      const text = textInput.value.trim();
-      if (!text) return;
-      speakBtn.disabled = true;
-      downloadBtn.disabled = true;
-      barWrap.style.display = "none";
-      statusText.textContent = "प्रक्रिया सुरु हुँदैछ...";
-      worker.postMessage({
-        type: "speak",
-        text,
-        speed: Number(speedRange.value),
-        modelUrl: MODEL_ONNX,
-        configUrl: MODEL_JSON,
+      /* ==================== SPA VIEW ROUTER ==================== */
+      const validViews = ["studio", "plugin", "docs", "about"];
+      const navButtons = document.querySelectorAll(".nav-tab[data-nav]");
+      const views = {
+        studio: document.getElementById("view-studio"),
+        plugin: document.getElementById("view-plugin"),
+        docs: document.getElementById("view-docs"),
+        about: document.getElementById("view-about")
+      };
+
+      function showView(viewName, updateHash) {
+        const target = validViews.includes(viewName) ? viewName : "studio";
+        validViews.forEach((v) => {
+          views[v].classList.toggle("is-active", v === target);
+        });
+        navButtons.forEach((btn) => {
+          btn.classList.toggle("is-active", btn.dataset.nav === target);
+        });
+        if (updateHash) {
+          history.replaceState(null, "", "#" + target);
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.querySelectorAll("[data-nav]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.preventDefault();
+          showView(el.dataset.nav, true);
+        });
       });
-    }
 
-    speakBtn.addEventListener("click", triggerSpeak);
-    textInput.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !speakBtn.disabled) {
-        triggerSpeak();
+      function routeFromHash() {
+        const h = (window.location.hash || "#studio").replace("#", "");
+        if (validViews.includes(h)) {
+          showView(h, false);
+        } else if (h.startsWith("doc-")) {
+          showView("docs", false);
+          const anchor = document.getElementById(h);
+          if (anchor) setTimeout(() => anchor.scrollIntoView({ behavior: "smooth" }), 60);
+        } else {
+          showView("studio", false);
+        }
       }
-    });
+      window.addEventListener("hashchange", routeFromHash);
+      routeFromHash();
 
-    downloadBtn.addEventListener("click", () => {
-      if (!lastAudioUrl) return;
-      const a = document.createElement("a");
-      a.href = lastAudioUrl;
-      a.download = "kanxey-nepali-voice.wav";
-      a.click();
-    });
+      /* ==================== DOCS LANGUAGE FILTER & COPY ==================== */
+      document.querySelectorAll("[data-lang-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.langFilter;
+          document.querySelectorAll("[data-lang-filter]").forEach((b) => b.classList.toggle("is-active", b === btn));
+          document.querySelectorAll(".lang-en").forEach((el) => el.classList.toggle("is-hidden", mode === "ne"));
+          document.querySelectorAll(".lang-ne").forEach((el) => el.classList.toggle("is-hidden", mode === "en"));
+        });
+      });
 
-    clearCacheBtn.addEventListener("click", () => {
-      worker.postMessage({ type: "clear-cache" });
-    });
+      document.querySelectorAll(".copy-btn[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = document.getElementById(btn.dataset.copy);
+          if (!target) return;
+          navigator.clipboard.writeText(target.textContent || "").then(() => {
+            const orig = btn.textContent;
+            btn.textContent = "Copied!";
+            setTimeout(() => { btn.textContent = orig; }, 1400);
+          }).catch(() => {});
+        });
+      });
 
-    worker.onmessage = (e) => {
-      const msg = e.data;
-      if (msg.type === "status") {
-        statusText.textContent = msg.text;
-      } else if (msg.type === "progress") {
-        barWrap.style.display = "block";
-        bar.style.width = `${msg.pct}%`;
-        statusText.textContent = msg.fromCache
-          ? "डिभाइस क्यासबाट तुरुन्त लोड भयो।"
-          : `मोडेल डाउनलोड हुँदैछ: ${msg.pct}% (${msg.loadedMB || 0} / ${msg.totalMB || "16.1"} MB)`;
-      } else if (msg.type === "audio") {
-        if (lastAudioUrl) URL.revokeObjectURL(lastAudioUrl);
-        const blob = new Blob([msg.wavBuffer], { type: "audio/wav" });
-        lastAudioUrl = URL.createObjectURL(blob);
-        player.src = lastAudioUrl;
-        player.style.display = "block";
-        player.play().catch(() => {});
-        statusText.textContent = `तयार भयो (${msg.duration} सेकेन्ड अडियो, ${msg.elapsed} सेकेन्डमा बन्यो)।`;
-        barWrap.style.display = "none";
-        speakBtn.disabled = false;
-        downloadBtn.disabled = false;
-        worker.postMessage({ type: "cache-status" });
-      } else if (msg.type === "cache-status") {
-        cacheInfo.textContent = msg.count > 0 ? `क्यास सुरक्षित (${msg.count} फाइल)` : "क्यास खाली छ";
-      } else if (msg.type === "cache-cleared") {
-        cacheInfo.textContent = "क्यास हटाइयो";
-        statusText.textContent = "ब्राउजर क्यास सफा गरियो।";
-      } else if (msg.type === "error") {
-        statusText.textContent = `त्रुटि: ${msg.message}`;
-        barWrap.style.display = "none";
-        speakBtn.disabled = false;
+      /* ==================== SIDEBAR SETTINGS / HISTORY TABS ==================== */
+      document.querySelectorAll(".seg-btn[data-side]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const side = btn.dataset.side;
+          document.querySelectorAll(".seg-btn").forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          document.getElementById("panel-settings").classList.toggle("is-active", side === "settings");
+          document.getElementById("panel-history").classList.toggle("is-active", side === "history");
+        });
+      });
+
+      /* ==================== STUDIO CONTROLS & WORKER ==================== */
+      const worker = new Worker("./tts-worker.js");
+      const textInput = document.getElementById("textInput");
+      const counterMeta = document.getElementById("counterMeta");
+      const exampleSelect = document.getElementById("exampleSelect");
+      const clearTextBtn = document.getElementById("clearTextBtn");
+      const speedRange = document.getElementById("speedRange");
+      const speedVal = document.getElementById("speedVal");
+      const speakBtn = document.getElementById("speakBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const statusPanel = document.getElementById("statusPanel");
+      const statusText = document.getElementById("statusText");
+      const statsTag = document.getElementById("statsTag");
+      const barWrap = document.getElementById("barWrap");
+      const bar = document.getElementById("bar");
+      const audioOutput = document.getElementById("audioOutput");
+      const player = document.getElementById("player");
+      const cacheInfo = document.getElementById("cacheInfo");
+      const clearCacheBtn = document.getElementById("clearCacheBtn");
+      const historyCount = document.getElementById("historyCount");
+      const historyList = document.getElementById("historyList");
+      const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+      let pauseProfile = "balanced";
+      let englishMode = "transliterate";
+      let lastAudioUrl = null;
+      let lastSpokenText = "";
+      const historyItems = [];
+
+      function updateCounter() {
+        const val = textInput.value.trim();
+        const chars = textInput.value.length;
+        const words = val ? val.split(/\s+/).length : 0;
+        counterMeta.textContent = chars + " characters · " + words + " words";
       }
-    };
+      updateCounter();
+      textInput.addEventListener("input", updateCounter);
 
-    worker.postMessage({ type: "cache-status" });
+      function loadExample(key) {
+        if (!EXAMPLES[key]) return;
+        textInput.value = EXAMPLES[key];
+        updateCounter();
+      }
+
+      exampleSelect.addEventListener("change", () => {
+        if (exampleSelect.value) {
+          loadExample(exampleSelect.value);
+          exampleSelect.value = "";
+        }
+      });
+
+      document.querySelectorAll(".example-chip[data-example]").forEach((chip) => {
+        chip.addEventListener("click", () => loadExample(chip.dataset.example));
+      });
+
+      clearTextBtn.addEventListener("click", () => {
+        textInput.value = "";
+        updateCounter();
+        textInput.focus();
+      });
+
+      speedRange.addEventListener("input", () => {
+        speedVal.textContent = Number(speedRange.value).toFixed(2).replace(/\.00$/, ".0") + "x";
+      });
+
+      document.querySelectorAll("#pausePills .choice-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pauseProfile = btn.dataset.pause;
+          document.querySelectorAll("#pausePills .choice-pill").forEach((b) => b.classList.toggle("is-active", b === btn));
+        });
+      });
+
+      document.querySelectorAll("#englishPills .choice-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          englishMode = btn.dataset.en;
+          document.querySelectorAll("#englishPills .choice-pill").forEach((b) => b.classList.toggle("is-active", b === btn));
+        });
+      });
+
+      function renderHistory() {
+        historyCount.textContent = String(historyItems.length);
+        if (!historyItems.length) {
+          historyList.innerHTML = '<div class="history-empty">अहिलेसम्म कुनै अडियो बनेको छैन।<br/>Generate speech to see your clips here.</div>';
+          return;
+        }
+        historyList.innerHTML = "";
+        historyItems.forEach((item, idx) => {
+          const card = document.createElement("div");
+          card.className = "history-item";
+
+          const txt = document.createElement("div");
+          txt.className = "history-text";
+          txt.textContent = item.text;
+
+          const foot = document.createElement("div");
+          foot.className = "history-foot";
+
+          const meta = document.createElement("span");
+          meta.textContent = item.duration + "s · " + item.time;
+
+          const acts = document.createElement("div");
+          acts.style.display = "flex";
+          acts.style.gap = "6px";
+
+          const playMini = document.createElement("button");
+          playMini.type = "button";
+          playMini.className = "mini-act";
+          playMini.textContent = "▶ Play";
+          playMini.onclick = () => {
+            player.src = item.url;
+            audioOutput.style.display = "block";
+            player.play().catch(() => {});
+          };
+
+          const dlMini = document.createElement("a");
+          dlMini.className = "mini-act";
+          dlMini.href = item.url;
+          dlMini.download = "kanxey-voice-" + (historyItems.length - idx) + ".wav";
+          dlMini.textContent = "⬇ WAV";
+
+          acts.appendChild(playMini);
+          acts.appendChild(dlMini);
+          foot.appendChild(meta);
+          foot.appendChild(acts);
+          card.appendChild(txt);
+          card.appendChild(foot);
+          historyList.appendChild(card);
+        });
+      }
+
+      clearHistoryBtn.addEventListener("click", () => {
+        historyItems.forEach((it) => { try { URL.revokeObjectURL(it.url); } catch (_) {} });
+        historyItems.length = 0;
+        renderHistory();
+      });
+
+      function triggerSpeak() {
+        const text = textInput.value.trim();
+        if (!text) return;
+        lastSpokenText = text;
+        speakBtn.disabled = true;
+        downloadBtn.disabled = true;
+        statusPanel.classList.remove("is-error");
+        statsTag.textContent = "";
+        barWrap.style.display = "none";
+        statusText.textContent = "प्रक्रिया सुरु हुँदैछ...";
+
+        worker.postMessage({
+          type: "speak",
+          text: text,
+          speed: Number(speedRange.value),
+          pauseProfile: pauseProfile,
+          englishMode: englishMode,
+          modelUrl: MODEL_ONNX,
+          configUrl: MODEL_JSON
+        });
+      }
+
+      speakBtn.addEventListener("click", triggerSpeak);
+      textInput.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !speakBtn.disabled) {
+          triggerSpeak();
+        }
+      });
+
+      downloadBtn.addEventListener("click", () => {
+        if (!lastAudioUrl) return;
+        const a = document.createElement("a");
+        a.href = lastAudioUrl;
+        a.download = "kanxey-nepali-voice.wav";
+        a.click();
+      });
+
+      clearCacheBtn.addEventListener("click", () => {
+        worker.postMessage({ type: "clear-cache" });
+      });
+
+      worker.onmessage = (e) => {
+        const msg = e.data;
+        if (msg.type === "status") {
+          statusText.textContent = msg.text;
+        } else if (msg.type === "progress") {
+          barWrap.style.display = "block";
+          bar.style.width = msg.pct + "%";
+          statusText.textContent = msg.fromCache
+            ? "डिभाइस क्यासबाट तुरुन्त लोड भयो (Instant Cache Hit)।"
+            : "मोडेल डाउनलोड हुँदैछ: " + msg.pct + "% (" + (msg.loadedMB || 0) + " / " + (msg.totalMB || "16.1") + " MB)";
+        } else if (msg.type === "audio") {
+          const blob = new Blob([msg.wavBuffer], { type: "audio/wav" });
+          const url = URL.createObjectURL(blob);
+          lastAudioUrl = url;
+
+          player.src = url;
+          audioOutput.style.display = "block";
+          player.play().catch(() => {});
+
+          statusText.textContent = "तयार भयो · Audio ready (" + msg.duration + "s)";
+          statsTag.textContent = msg.elapsed + "s · " + (msg.engine || "eSpeak-NG");
+          barWrap.style.display = "none";
+          speakBtn.disabled = false;
+          downloadBtn.disabled = false;
+
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, "0");
+          const mm = String(now.getMinutes()).padStart(2, "0");
+          historyItems.unshift({ text: lastSpokenText, url: url, duration: msg.duration, time: hh + ":" + mm });
+          if (historyItems.length > 15) {
+            const removed = historyItems.pop();
+            if (removed && removed.url !== lastAudioUrl) {
+              try { URL.revokeObjectURL(removed.url); } catch (_) {}
+            }
+          }
+          renderHistory();
+          worker.postMessage({ type: "cache-status" });
+        } else if (msg.type === "cache-status") {
+          cacheInfo.textContent = msg.count > 0 ? "Cached (" + msg.count + " files · Offline-fast)" : "Empty (downloads on 1st play)";
+        } else if (msg.type === "cache-cleared") {
+          cacheInfo.textContent = "Cache cleared";
+          statusText.textContent = "ब्राउजर क्यास सफा गरियो।";
+        } else if (msg.type === "error") {
+          statusPanel.classList.add("is-error");
+          statusText.textContent = "त्रुटि: " + msg.message;
+          barWrap.style.display = "none";
+          speakBtn.disabled = false;
+        }
+      };
+
+      worker.postMessage({ type: "cache-status" });
+    })();
   </script>
 </body>
 </html>
