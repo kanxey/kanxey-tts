@@ -287,7 +287,7 @@ self.onmessage = async (e) => {
       const sampleRate = config.audio?.sample_rate || 22050;
       const noiseScale = config.inference?.noise_scale ?? 0.667;
       const noiseW = config.inference?.noise_w ?? 0.8;
-      const lengthScale = 1.0 / (msg.speed || 1.0);
+   const lengthScale = (config.inference?.length_scale ?? 1.0) / (Number(msg.speed) || 1.0);
       const pauseSamples = new Float32Array(Math.floor(sampleRate * 0.22));
       const pcmParts = [];
 
