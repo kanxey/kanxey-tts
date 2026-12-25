@@ -678,6 +678,18 @@
       font-size: 0.84rem;
     }
 
+    .studio-note-box {
+      padding: 11px 13px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--yellow);
+      color: #121212;
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.5;
+      box-shadow: 3px 3px 0 var(--shadow-color);
+    }
+
     .link-danger {
       background: none;
       border: none;
@@ -1099,9 +1111,9 @@
                 <option value="">Examples · नमुना छान्नुहोस् ▾</option>
                 <option value="intro">परिचय (Introduction)</option>
                 <option value="news">समाचार शैली (News Style)</option>
-                <option value="lit">साहित्य / कथा (Literature)</option>
-                <option value="mixed">नेपाली + अङ्ग्रेजी (Mixed Tech)</option>
-                <option value="nums">अङ्क, समय र मुद्रा (Numbers &amp; Time)</option>
+                <option value="lit">साहित्यिक (Literature)</option>
+                <option value="mixed">अंग्रेजी मिश्रित (Mixed Tech)</option>
+                <option value="nums">अंक र समय (Numbers &amp; Time)</option>
               </select>
               <button type="button" class="icon-btn" id="clearTextBtn" title="Clear text" aria-label="Clear text" style="width:34px;height:34px;">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/></svg>
@@ -1112,12 +1124,12 @@
           <div class="chip-row">
             <button type="button" class="example-chip" data-example="intro">परिचय</button>
             <button type="button" class="example-chip" data-example="news">समाचार शैली</button>
-            <button type="button" class="example-chip" data-example="lit">साहित्य र कथा</button>
-            <button type="button" class="example-chip" data-example="mixed">अङ्ग्रेजी मिश्रित</button>
-            <button type="button" class="example-chip" data-example="nums">अङ्क र समय</button>
+            <button type="button" class="example-chip" data-example="lit">साहित्यिक</button>
+            <button type="button" class="example-chip" data-example="mixed">अंग्रेजी मिश्रित</button>
+            <button type="button" class="example-chip" data-example="nums">अंक र समय</button>
           </div>
 
-          <textarea id="textInput" class="studio-textarea" placeholder="यहाँ नेपाली पाठ लेख्नुहोस् वा पेस्ट गर्नुहोस्...">नमस्ते! यो कृष्णपक्ष थापा 'कान्छे' को मौलिक नेपाली आवाज हो। तपाईंको ब्राउजरभित्रै चल्ने यो एआई स्टुडियोबाट ताजा समाचार, साहित्य र लेखहरू स्पष्ट नेपाली स्वरमा सुन्न सक्नुहुन्छ।</textarea>
+          <textarea id="textInput" class="studio-textarea" placeholder="यहाँ नेपाली पाठ लेख्नुहोस् वा पेस्ट गर्नुहोस्...">नमस्ते! यो कान्छेको मौलिक नेपाली स्वरमा आधारित न्युरल (TTS) प्रणाली हो। मोबाइलमै रेकर्ड गरिएका हजारौँ वाक्यांशलाइ पाइपर भीआइटिएस आर्किटेक्चर अन्तर्गत प्रशिक्षित गरी तयार गरिएको हो । स्पिच सिन्थेसिस पूर्ण रूपमा प्रयोगकर्ताकै ब्राउजरमा हुने भएकाले कुनै बाह्य सर्भर वा API आवश्यक पर्दैन।</textarea>
 
           <div class="input-meta">
             <span>नेपाली · अङ्क र समय · स्मार्ट अङ्ग्रेजी उच्चारण</span>
@@ -1200,10 +1212,8 @@
             </div>
 
             <div class="setting-block">
-              <div class="setting-label"><span>English Words · अङ्ग्रेजी शब्द</span></div>
-              <div class="choice-pills two-col" id="englishPills">
-                <button type="button" class="choice-pill is-active" data-en="transliterate">स्मार्ट नेपाली</button>
-                <button type="button" class="choice-pill" data-en="skip">Skip English</button>
+              <div class="studio-note-box">
+                स्मरण रहोस यो नेपाली समाचार तथा लेख पढ्न नेपाली भाषाका वेब साइटहरुका लागि तयार गरिएको हो ।
               </div>
             </div>
 
@@ -1643,11 +1653,11 @@ echo "नमस्ते, यो कृष्णपक्ष थापा का
       const MODEL_JSON = HF_BASE + "/ne_NP-kanxey-medium-q8.onnx.json";
 
       const EXAMPLES = {
-        intro: "नमस्ते! यो कृष्णपक्ष थापा 'कान्छे' को मौलिक नेपाली आवाज हो। तपाईंको ब्राउजरभित्रै चल्ने यो एआई स्टुडियोबाट ताजा समाचार, साहित्य र लेखहरू स्पष्ट नेपाली स्वरमा सुन्न सक्नुहुन्छ।",
+        intro: "नमस्ते! यो कान्छेको मौलिक नेपाली स्वरमा आधारित न्युरल (TTS) प्रणाली हो। मोबाइलमै रेकर्ड गरिएका हजारौँ वाक्यांशलाइ पाइपर भीआइटिएस आर्किटेक्चर अन्तर्गत प्रशिक्षित गरी तयार गरिएको हो । स्पिच सिन्थेसिस पूर्ण रूपमा प्रयोगकर्ताकै ब्राउजरमा हुने भएकाले कुनै बाह्य सर्भर वा API आवश्यक पर्दैन।",
         news: "काठमाडौँ। नेपालमा प्रविधि र डिजिटल पत्रकारिताको विकाससँगै अब पाठकहरूले समाचार पढ्न मात्र होइन, आफ्नै मोबाइलको ब्राउजरबाट स्पष्ट नेपाली आवाजमा सुन्न पनि सक्ने भएका छन्।",
         lit: "पहाडको काखमा बिहानीको पहिलो किरण छरिँदा, चिसो हावाले मनमा नयाँ उमङ्ग भरिदिन्छ। अक्षरहरू जब आवाज बन्छन्, कथा अझ जीवन्त भएर बोलिदिन्छ।",
-        mixed: "KanxeY Voice एक आधुनिक WordPress plugin हो, जसमा AI र WebAssembly प्रविधि प्रयोग गरिएको छ। यसले Facebook, YouTube र Google जस्ता शब्दहरू पनि सहजै उच्चारण गर्छ।",
-        nums: "आज बिहान १०:३० बजे सुरु भएको कार्यक्रममा १,५०,००० रुपैयाँ र २५ प्रतिशत छुटको घोषणा गरियो। यो मोडलको साइज जम्मा १६.१४ MB मात्र छ।"
+        mixed: "KanxeY Voice नेपाली साइटका लागि नेपाली शव्दहरुमा ट्रेन गरिएको WordPress plugin हो, जसमा AI र WebAssembly प्रविधि प्रयोग गरिएको छ। यसले Facebook, YouTube र Google जस्ता सामान्य शब्दहरू बाहेक अंग्रेजी शव्दहरु उच्चारण गर्न सक्दैन ।",
+        nums: "आज बिहान १०:३० सुरु भएको कार्यक्रममा नेपाल सरकारले १,५०,००० रुपैयाँ र २५ प्रतिशत छुटको घोषणा गरियो। यो आवाज मोडलको साइज जम्मा १६.१४ MB मात्र छ।"
       };
 
       /* ==================== THEME TOGGLE ==================== */
@@ -1816,13 +1826,6 @@ echo "नमस्ते, यो कृष्णपक्ष थापा का
         btn.addEventListener("click", () => {
           pauseProfile = btn.dataset.pause;
           document.querySelectorAll("#pausePills .choice-pill").forEach((b) => b.classList.toggle("is-active", b === btn));
-        });
-      });
-
-      document.querySelectorAll("#englishPills .choice-pill").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          englishMode = btn.dataset.en;
-          document.querySelectorAll("#englishPills .choice-pill").forEach((b) => b.classList.toggle("is-active", b === btn));
         });
       });
 
