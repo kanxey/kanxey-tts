@@ -1980,5 +1980,36 @@ echo "नमस्ते, यो कृष्णपक्ष थापा का
       worker.postMessage({ type: "cache-status" });
     })();
   </script>
+<script>
+(function () {
+  function fillVoiceTextarea(text) {
+    if (!text || typeof text !== "string") return false;
+    var box = document.querySelector("textarea[data-kanxey-tts-input]") ||
+              document.querySelector("#tts-text, #text-input, #kanxey-tts-text") ||
+              document.querySelector("textarea");
+    if (!box) return false;
+    box.value = text.trim();
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    box.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
+  }
+  window.addEventListener("message", function (ev) {
+    if (ev && ev.data && ev.data.type === "KANXEY_VOICE_FILL" && ev.data.text) {
+      fillVoiceTextarea(ev.data.text);
+    }
+  });
+  function ready() {
+    try {
+      var q = new URLSearchParams(window.location.search).get("text");
+      if (q) fillVoiceTextarea(q);
+    } catch (e) {}
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "KANXEY_VOICE_READY" }, "*");
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
+  else ready();
+})();
+</script>
 </body>
 </html>
