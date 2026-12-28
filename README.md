@@ -1,3 +1,14 @@
+---
+title: KanxeY Nepali TTS
+emoji: 🎙️
+colorFrom: blue
+colorTo: red
+sdk: static
+pinned: false
+license: cc-by-nc-4.0
+short_description: Browser-based Nepali Neural Text-to-Speech Studio by KanxeY
+---
+
 # KanxeY Voice · Nepali AI Text-to-Speech Studio & WordPress Plugin
 
 [![License: CC BY-NC 4.0](https://img.shields.io/badge/License-CC%20BY--NC%204.0-FFE14D?style=for-the-badge&logoColor=black)](./LICENSE)
